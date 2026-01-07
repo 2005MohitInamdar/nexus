@@ -1,0 +1,538 @@
+<!-- Compact Top Navigation Bar - FORCED HORIZONTAL LAYOUT -->
+<nav class="compact-navbar force-horizontal-nav">
+  <div class="nav-container force-flex-row">
+    <!-- Left: Back Button -->
+    <button class="nav-back-btn force-inline-flex" (click)="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5"/>
+        <path d="M12 19l-7-7 7-7"/>
+      </svg>
+      <span>Back</span>
+    </button>
+    
+    <!-- Center: Page Title -->
+    <div class="nav-title force-flex-center">
+      <h1>Student Profile</h1>
+      <span class="nav-subtitle">Manage your academic information</span>
+    </div>
+    
+    <!-- Right: Action Buttons -->
+    <div class="nav-actions force-inline-flex">
+      <button class="nav-btn nav-btn-outline" (click)="toggleEdit()" *ngIf="!isEditing()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        <span>Edit</span>
+      </button>
+      
+      <div class="nav-edit-actions force-inline-flex" *ngIf="isEditing()">
+        <button class="nav-btn nav-btn-ghost" (click)="toggleEdit()" [disabled]="isSaving()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+          <span>Cancel</span>
+        </button>
+        <button class="nav-btn nav-btn-action" (click)="saveProfile()" [disabled]="isSaving() || profileForm.invalid">
+          <div class="nav-spinner" *ngIf="isSaving()"></div>
+          <svg *ngIf="!isSaving()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17,21 17,13 7,13 7,21"/>
+            <polyline points="7,3 7,8 15,8"/>
+          </svg>
+          <span>{{ isSaving() ? 'Saving...' : 'Save' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="profile-container">
+  
+  <!-- Success Message -->
+  <div class="success-alert" *ngIf="successMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22,4 12,14.01 9,11.01"/>
+    </svg>
+    {{ successMessage() }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-section" *ngIf="isLoading()">
+    <div class="loading-spinner"></div>
+    <span>Loading profile...</span>
+  </div>
+
+  <!-- Profile Content -->
+  <div class="profile-content" *ngIf="!isLoading() && profile()">
+    
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="profile-avatar">
+        <div class="avatar-circle">
+          {{ profile()!.full_name.charAt(0).toUpperCase() }}
+        </div>
+        <div class="profile-info">
+          <h2>{{ profile()!.full_name }}</h2>
+          <div class="profile-meta">
+            <span class="prn">PRN: {{ profile()!.prn }}</span>
+            <span class="department">{{ profile()!.department }}</span>
+            <span class="year">{{ getYearLabel(profile()!.year) }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="profile-stats">
+        <div class="stat-card">
+          <div class="stat-value">{{ profile()!.profile_completeness }}%</div>
+          <div class="stat-label">Profile Complete</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ profile()!.cgpa }}</div>
+          <div class="stat-label">CGPA</div>
+        </div>
+        <div class="stat-card" [class.eligible]="profile()!.is_placement_eligible" [class.not-eligible]="!profile()!.is_placement_eligible">
+          <div class="stat-value">{{ profile()!.is_placement_eligible ? 'Eligible' : 'Not Eligible' }}</div>
+          <div class="stat-label">Placement Status</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+      <button class="tab-btn" 
+              [class.active]="activeTab() === 'basic'"
+              (click)="setActiveTab('basic')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        Basic Information
+      </button>
+
+      <button class="tab-btn" 
+              [class.active]="activeTab() === 'academic'"
+              (click)="setActiveTab('academic')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        Academic Details
+      </button>
+
+      <button class="tab-btn" 
+              [class.active]="activeTab() === 'skills'"
+              (click)="setActiveTab('skills')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16,18 22,12 16,6"/>
+          <polyline points="8,6 2,12 8,18"/>
+        </svg>
+        Skills & Expertise
+      </button>
+
+      <button class="tab-btn" 
+              [class.active]="activeTab() === 'progress'"
+              (click)="setActiveTab('progress')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        Progress & Eligibility
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <form [formGroup]="profileForm" class="profile-form">
+      
+      <!-- Basic Information Tab -->
+      <div class="tab-content" *ngIf="activeTab() === 'basic'">
+        <div class="form-section">
+          <h3>Personal Information</h3>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="full_name">Full Name *</label>
+              <input type="text" 
+                     id="full_name" 
+                     formControlName="full_name" 
+                     [readonly]="!isEditing()"
+                     [class.error]="isFieldInvalid('full_name')">
+              <div class="error-message" *ngIf="isFieldInvalid('full_name')">
+                {{ getFieldError('full_name') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input type="email" 
+                     id="email" 
+                     formControlName="email" 
+                     [readonly]="!isEditing()"
+                     [class.error]="isFieldInvalid('email')">
+              <div class="error-message" *ngIf="isFieldInvalid('email')">
+                {{ getFieldError('email') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" 
+                     id="phone" 
+                     formControlName="phone" 
+                     [readonly]="!isEditing()"
+                     [class.error]="isFieldInvalid('phone')">
+              <div class="error-message" *ngIf="isFieldInvalid('phone')">
+                {{ getFieldError('phone') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="date_of_birth">Date of Birth</label>
+              <input type="date" 
+                     id="date_of_birth" 
+                     formControlName="date_of_birth" 
+                     [readonly]="!isEditing()">
+            </div>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="address">Address</label>
+            <textarea id="address" 
+                      formControlName="address" 
+                      [readonly]="!isEditing()"
+                      rows="3"
+                      placeholder="Enter your complete address"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic Details Tab -->
+      <div class="tab-content" *ngIf="activeTab() === 'academic'">
+        <div class="form-section">
+          <h3>Academic Information</h3>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="department">Department *</label>
+              <select id="department" 
+                      formControlName="department" 
+                      [disabled]="!isEditing()"
+                      [class.error]="isFieldInvalid('department')">
+                <option value="">Select Department</option>
+                <option *ngFor="let dept of getDepartmentOptions()" [value]="dept">{{ dept }}</option>
+              </select>
+              <div class="error-message" *ngIf="isFieldInvalid('department')">
+                {{ getFieldError('department') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="year">Current Year *</label>
+              <select id="year" 
+                      formControlName="year" 
+                      [disabled]="!isEditing()"
+                      [class.error]="isFieldInvalid('year')">
+                <option value="">Select Year</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+              </select>
+              <div class="error-message" *ngIf="isFieldInvalid('year')">
+                {{ getFieldError('year') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="semester">Current Semester *</label>
+              <select id="semester" 
+                      formControlName="semester" 
+                      [disabled]="!isEditing()"
+                      [class.error]="isFieldInvalid('semester')">
+                <option value="">Select Semester</option>
+                <option value="1">1st Semester</option>
+                <option value="2">2nd Semester</option>
+                <option value="3">3rd Semester</option>
+                <option value="4">4th Semester</option>
+                <option value="5">5th Semester</option>
+                <option value="6">6th Semester</option>
+                <option value="7">7th Semester</option>
+                <option value="8">8th Semester</option>
+              </select>
+              <div class="error-message" *ngIf="isFieldInvalid('semester')">
+                {{ getFieldError('semester') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cgpa">CGPA *</label>
+              <input type="number" 
+                     id="cgpa" 
+                     formControlName="cgpa" 
+                     [readonly]="!isEditing()"
+                     step="0.01"
+                     min="0"
+                     max="10"
+                     [class.error]="isFieldInvalid('cgpa')">
+              <div class="error-message" *ngIf="isFieldInvalid('cgpa')">
+                {{ getFieldError('cgpa') }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="passing_year">Expected Passing Year *</label>
+              <select id="passing_year" 
+                      formControlName="passing_year" 
+                      [disabled]="!isEditing()"
+                      [class.error]="isFieldInvalid('passing_year')">
+                <option value="">Select Year</option>
+                <option *ngFor="let year of getPassingYearOptions()" [value]="year">{{ year }}</option>
+              </select>
+              <div class="error-message" *ngIf="isFieldInvalid('passing_year')">
+                {{ getFieldError('passing_year') }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skills Tab -->
+      <div class="tab-content" *ngIf="activeTab() === 'skills'">
+        <div class="form-section">
+          <h3>Technical Skills</h3>
+          
+          <div class="skills-section">
+            <div class="current-skills">
+              <h4>Your Skills</h4>
+              <div class="skills-list" *ngIf="skillsArray.length > 0">
+                <div class="skill-item" *ngFor="let skill of skillsArray.controls; let i = index">
+                  <input type="text" 
+                         [formControl]="$any(skill)" 
+                         [readonly]="!isEditing()"
+                         placeholder="Enter skill">
+                  <button type="button" 
+                          class="remove-skill-btn" 
+                          (click)="removeSkill(i)"
+                          *ngIf="isEditing()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18"/>
+                      <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              
+              <div class="empty-skills" *ngIf="skillsArray.length === 0">
+                <p>No skills added yet. Add your technical skills to improve your profile.</p>
+              </div>
+              
+              <button type="button" 
+                      class="outline-btn add-skill-btn" 
+                      (click)="addSkill()"
+                      *ngIf="isEditing()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Add Skill
+              </button>
+            </div>
+
+            <div class="popular-skills" *ngIf="isEditing()">
+              <h4>Popular Skills</h4>
+              <p>Click to add popular skills to your profile</p>
+              <div class="skills-chips">
+                <button type="button" 
+                        class="skill-chip" 
+                        *ngFor="let skill of getPopularSkills()"
+                        (click)="addPopularSkill(skill)"
+                        [disabled]="skillsArray.value.includes(skill)">
+                  {{ skill }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress & Eligibility Tab -->
+      <div class="tab-content" *ngIf="activeTab() === 'progress'">
+        <div class="progress-section">
+          
+          <!-- Profile Completeness -->
+          <div class="completeness-card">
+            <div class="card-header">
+              <h3>Profile Completeness</h3>
+              <div class="completeness-score">
+                <div class="score-circle" [style.--progress]="profile()!.profile_completeness + '%'">
+                  <span>{{ profile()!.profile_completeness }}%</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="completeness-breakdown">
+              <div class="breakdown-item">
+                <span class="breakdown-label">Backend Calculated:</span>
+                <span class="breakdown-value">{{ profile()!.profile_completeness }}%</span>
+              </div>
+              <div class="breakdown-item">
+                <span class="breakdown-label">Frontend Calculated:</span>
+                <span class="breakdown-value">{{ calculateProfileCompleteness() }}%</span>
+              </div>
+            </div>
+            
+            <div class="completeness-items">
+              <div class="completeness-item" 
+                   *ngFor="let item of getProfileCompletenessItems()"
+                   [class.completed]="item.completed">
+                <div class="item-icon">
+                  <svg *ngIf="item.completed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22,4 12,14.01 9,11.01"/>
+                  </svg>
+                  <svg *ngIf="!item.completed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                  </svg>
+                </div>
+                <div class="item-content">
+                  <h4>{{ item.label }}</h4>
+                  <p>{{ item.description }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Placement Eligibility -->
+          <div class="eligibility-card">
+            <div class="card-header">
+              <h3>Placement Eligibility</h3>
+              <div class="eligibility-status" [class.eligible]="getEligibilityStatus().eligible" [class.not-eligible]="!getEligibilityStatus().eligible">
+                {{ getEligibilityStatus().eligible ? 'Eligible' : 'Not Eligible' }}
+              </div>
+            </div>
+            
+            <div class="eligibility-content">
+              <div class="eligibility-success" *ngIf="getEligibilityStatus().eligible">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22,4 12,14.01 9,11.01"/>
+                </svg>
+                <div>
+                  <h4>You're eligible for placements!</h4>
+                  <p>Your profile meets all the basic requirements for placement opportunities.</p>
+                </div>
+              </div>
+              
+              <div class="eligibility-issues" *ngIf="!getEligibilityStatus().eligible">
+                <h4>Issues to resolve:</h4>
+                <ul>
+                  <li *ngFor="let reason of getEligibilityStatus().reasons">{{ reason }}</li>
+                </ul>
+                
+                <div class="action-suggestions">
+                  <button class="action-btn" (click)="navigateToResume()" *ngIf="getEligibilityStatus().reasons.includes('Resume not uploaded')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7,10 12,15 17,10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Upload Resume
+                  </button>
+                  
+                  <button class="outline-btn" (click)="toggleEdit()" *ngIf="!isEditing()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    Update Profile
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Stats -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16,18 22,12 16,6"/>
+                  <polyline points="8,6 2,12 8,18"/>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ profile()!.skills.length }}</div>
+                <div class="stat-label">Technical Skills</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                  <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ profile()!.cgpa }}</div>
+                <div class="stat-label">Current CGPA</div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12,6 12,12 16,14"/>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ profile()!.passing_year }}</div>
+                <div class="stat-label">Passing Year</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<!-- Floating Action Buttons - Bottom Right Corner -->
+<div class="floating-actions">
+  <!-- Force Edit Button (Debug) -->
+  <button class="fab fab-debug" (click)="forceEnableEditing()" title="Force Edit Mode">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </svg>
+  </button>
+
+  <!-- Save Changes Button -->
+  <button class="fab fab-save" 
+          (click)="saveProfile()" 
+          [disabled]="isSaving() || profileForm.invalid || !isEditing()"
+          *ngIf="isEditing()"
+          title="Save Changes">
+    <div class="loading-spinner" *ngIf="isSaving()"></div>
+    <svg *ngIf="!isSaving()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+      <polyline points="17,21 17,13 7,13 7,21"/>
+      <polyline points="7,3 7,8 15,8"/>
+    </svg>
+  </button>
+</div>

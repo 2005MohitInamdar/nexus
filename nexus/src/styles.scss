@@ -1,0 +1,547 @@
+// /* You can add global styles to this file, and also import other style files */
+
+// /* Import Tailwind CSS */
+// // @tailwind base;
+// // @tailwind components;
+// // @tailwind utilities;
+
+
+// @use 'tailwindcss';
+
+// /* 🎨 HACKATHON-WINNING GLOBAL DARK THEME 🏆 */
+// // :root {
+// //   --bg-primary: #0B1120;
+// //   --bg-surface: #111827;
+// //   --color-primary: #38BDF8;
+// //   --color-accent: #A78BFA;
+// //   --text-primary: #E5E7EB;
+// //   --text-muted: #9CA3AF;
+// //   --border-color: #1F2937;
+// //   --success-color: #22C55E;
+// //   --error-color: #F87171;
+// // }
+
+// :root {
+//   --primary: #2563EB;         /* Deep Blue */
+//   --primary-dark: #1E40AF;    /* Darker Blue for hover/shadows */
+//   --accent: #22C55E;          /* Success Green */
+//   --background: #F8FAFC;      /* Soft White */
+//   --surface: #FFFFFF;          /* Card/Panel surfaces */
+//   --text-primary: #0F172A;    /* Almost Black */
+//   --text-muted: #64748B;      /* Muted Gray for secondary text */
+//   --border: #E2E8F0;          /* Light gray borders */
+//   --error: #EF4444;           /* Error / danger color */
+// }
+
+
+// html, body {
+//   // background: linear-gradient(135deg, var(--bg-primary) 0%, #0f172a 50%, var(--bg-primary) 100%) !important;
+//   // color: var(--text-primary) !important;
+//   background: linear-gradient(135deg, var(--background) 0%, #F1F5F9 100%) !important;
+//   color: var(--text-primary) !important;
+
+//   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+//   margin: 0;
+//   padding: 0;
+//   height: 100%;
+//   overflow-x: hidden;
+// }
+
+// /* Cyberpunk scrollbar */
+// ::-webkit-scrollbar {
+//   width: 8px;
+// }
+
+// ::-webkit-scrollbar-track {
+//   background: var(--bg-surface);
+// }
+
+// ::-webkit-scrollbar-thumb {
+//   background: linear-gradient(135deg, var(--primary), var(--accent));
+//   border-radius: 4px;
+// }
+
+// ::-webkit-scrollbar-thumb:hover {
+//   background: linear-gradient(135deg, var(--accent), var(--primary));
+// }
+
+// /* 🚀 HACKATHON SPECIAL EFFECTS 🚀 */
+// /* Floating particles background */
+// body::before {
+//   content: '';
+//   position: fixed;
+//   top: 0;
+//   left: 0;
+//   width: 100%;
+//   height: 100%;
+//   background-image: 
+//     radial-gradient(circle at 20% 80%, rgba(37, 99, 235, 0.1) 0%, transparent 50%),  /* primary blue */
+//     radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),  /* accent green */
+//     radial-gradient(circle at 40% 40%, rgba(30, 64, 175, 0.05) 0%, transparent 50%); /* primary-dark blue */
+//   pointer-events: none;
+//   z-index: -1;
+// }
+
+// /* Glowing text effect for important elements */
+// .glow-text {
+//   text-shadow: 0 0 10px var(--color-primary), 0 0 20px var(--color-primary), 0 0 30px var(--color-primary);
+// }
+
+// /* Neon border effect */
+// .neon-border {
+//   border: 1px solid var(--color-primary);
+//   box-shadow: 
+//     0 0 5px var(--color-primary),
+//     inset 0 0 5px var(--color-primary);
+// }
+
+// /* Pulse animation for important elements */
+// .pulse-glow {
+//   animation: pulseGlow 2s ease-in-out infinite alternate;
+// }
+
+// @keyframes pulseGlow {
+//   from {
+//     box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+//   }
+//   to {
+//     box-shadow: 0 0 30px rgba(56, 189, 248, 0.6);
+//   }
+// }
+
+// /* Smooth transitions for all interactive elements */
+// * {
+//   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+// }
+
+// /* Focus states for accessibility with neon theme */
+// button:focus,
+// input:focus,
+// select:focus,
+// textarea:focus {
+//   outline: 2px solid var(--color-primary);
+//   outline-offset: 2px;
+//   box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+// }
+
+// /* Selection color */
+// ::selection {
+//   background: rgba(56, 189, 248, 0.3);
+//   color: var(--text-primary);
+// }
+
+// /* 🎯 GLOBAL BUTTON STYLES (Bootstrap Replacement) */
+// .btn {
+//   display: inline-flex;
+//   align-items: center;
+//   justify-content: center;
+//   gap: 0.5rem;
+//   padding: 0.75rem 1.25rem;
+//   border: none;
+//   border-radius: 8px;
+//   font-weight: 600;
+//   font-size: 0.875rem;
+//   text-decoration: none;
+//   cursor: pointer;
+//   transition: all 0.3s ease;
+//   background: transparent;
+//   color: var(--text-primary);
+  
+//   &:disabled {
+//     opacity: 0.6;
+//     cursor: not-allowed;
+//     transform: none !important;
+//   }
+  
+//   svg {
+//     width: 16px;
+//     height: 16px;
+//     flex-shrink: 0;
+//   }
+  
+//   /* Size variants */
+//   &.btn-sm {
+//     padding: 0.5rem 0.875rem;
+//     font-size: 0.8rem;
+    
+//     svg {
+//       width: 14px;
+//       height: 14px;
+//     }
+//   }
+  
+//   &.btn-lg {
+//     padding: 1rem 1.5rem;
+//     font-size: 1rem;
+    
+//     svg {
+//       width: 18px;
+//       height: 18px;
+//     }
+//   }
+  
+//   /* Style variants */
+//   &.btn-action {
+//     background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+//     color: white;
+//     box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    
+//     &:hover:not(:disabled) {
+//       transform: translateY(-2px);
+//       box-shadow: 0 8px 25px rgba(56, 189, 248, 0.4);
+//     }
+    
+//     &:active {
+//       transform: translateY(0);
+//     }
+//   }
+  
+//   &.btn-outline {
+//     background: transparent;
+//     border: 2px solid var(--border-color);
+//     color: var(--text-muted);
+    
+//     &:hover:not(:disabled) {
+//       background: rgba(56, 189, 248, 0.1);
+//       border-color: var(--color-primary);
+//       color: var(--color-primary);
+//     }
+//   }
+  
+//   &.btn-success {
+//     background: linear-gradient(135deg, var(--success-color), #16a34a);
+//     color: white;
+//     box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+    
+//     &:hover:not(:disabled) {
+//       transform: translateY(-2px);
+//       box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+//     }
+//   }
+  
+//   &.btn-danger {
+//     background: linear-gradient(135deg, var(--error-color), #dc2626);
+//     color: white;
+//     box-shadow: 0 4px 15px rgba(248, 113, 113, 0.3);
+    
+//     &:hover:not(:disabled) {
+//       transform: translateY(-2px);
+//       box-shadow: 0 8px 25px rgba(248, 113, 113, 0.4);
+//     }
+//   }
+// }
+
+// /* Container replacement */
+// .start-fluid-container {
+//   width: 100%;
+//   padding: 0 1rem;
+//   margin: 0 auto;
+// }
+
+// /* Grid system replacement */
+// .row {
+//   display: flex;
+//   flex-wrap: wrap;
+//   margin: 0 -0.75rem;
+// }
+
+// .col-12 {
+//   flex: 0 0 100%;
+//   max-width: 100%;
+//   padding: 0 0.75rem;
+// }
+
+// .col-lg-10 {
+//   @media (min-width: 992px) {
+//     flex: 0 0 83.333333%;
+//     max-width: 83.333333%;
+//   }
+// }
+
+// .col-xl-8 {
+//   @media (min-width: 1200px) {
+//     flex: 0 0 66.666667%;
+//     max-width: 66.666667%;
+//   }
+// }
+
+// /* Utility classes */
+// .h-100 {
+//   height: 100% !important;
+// }
+
+// .align-items-center {
+//   align-items: center !important;
+// }
+
+// .justify-content-center {
+//   justify-content: center !important;
+// }
+
+// /* Spinning animation */
+// .animate-spin {
+//   animation: spin 1s linear infinite;
+// }
+
+// @keyframes spin {
+//   0% { transform: rotate(0deg); }
+//   100% { transform: rotate(360deg); }
+// }
+
+
+
+
+/* You can add global styles to this file, and also import other style files */
+
+/* Import Tailwind CSS */
+// @tailwind base;
+// @tailwind components;
+// @tailwind utilities;
+
+@use 'tailwindcss';
+
+/* 🎨 LIGHT THEME GLOBAL VARIABLES */
+:root {
+  --primary: #2563EB;         /* Deep Blue */
+  --primary-dark: #1E40AF;    /* Darker Blue for hover/shadows */
+  --accent: #22C55E;          /* Success Green */
+  --background: #F8FAFC;      /* Soft White */
+  --surface: #FFFFFF;          /* Card/Panel surfaces */
+  --text-primary: #0F172A;    /* Almost Black */
+  --text-muted: #64748B;      /* Muted Gray for secondary text */
+  --border: #E2E8F0;          /* Light gray borders */
+  --error: #EF4444;           /* Error / danger color */
+}
+
+/* Base styles */
+html, body {
+  background: linear-gradient(135deg, var(--background) 0%, #F1F5F9 100%) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+}
+
+/* Floating particles background (light theme) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    radial-gradient(circle at 20% 80%, rgba(37, 99, 235, 0.08) 0%, transparent 50%),  /* primary blue */
+    radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.06) 0%, transparent 50%),  /* accent green */
+    radial-gradient(circle at 40% 40%, rgba(30, 64, 175, 0.05) 0%, transparent 50%); /* primary-dark blue */
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Glowing text effect */
+.glow-text {
+  text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary), 0 0 30px var(--primary);
+}
+
+/* Neon border effect */
+.neon-border {
+  border: 1px solid var(--primary);
+  box-shadow: 
+    0 0 5px var(--primary),
+    inset 0 0 5px var(--primary);
+}
+
+/* Pulse animation */
+.pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow {
+  from {
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
+  }
+  to {
+    box-shadow: 0 0 30px rgba(37, 99, 235, 0.35);
+  }
+}
+
+/* Smooth transitions for interactive elements */
+* {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Focus states */
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+}
+
+/* Text selection */
+::selection {
+  background: rgba(37, 99, 235, 0.2);
+  color: var(--text-primary);
+}
+
+/* Global button styles */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: transparent;
+  color: var(--text-primary);
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  
+  &.btn-sm {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8rem;
+    
+    svg { width: 14px; height: 14px; }
+  }
+  
+  &.btn-lg {
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    
+    svg { width: 18px; height: 18px; }
+  }
+  
+  &.btn-action {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+    
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+    }
+    
+    &:active { transform: translateY(0); }
+  }
+  
+  &.btn-outline {
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--text-muted);
+    
+    &:hover:not(:disabled) {
+      background: rgba(37, 99, 235, 0.05);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+  }
+  
+  &.btn-success {
+    background: linear-gradient(135deg, var(--accent), #16a34a);
+    color: white;
+    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.2);
+    
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(34, 197, 94, 0.3);
+    }
+  }
+  
+  &.btn-danger {
+    background: linear-gradient(135deg, var(--error), #dc2626);
+    color: white;
+    box-shadow: 0 4px 15px rgba(248, 68, 68, 0.2);
+    
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(248, 68, 68, 0.3);
+    }
+  }
+}
+
+/* Container */
+.start-fluid-container {
+  width: 100%;
+  padding: 0 1rem;
+  margin: 0 auto;
+}
+
+/* Grid system */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -0.75rem;
+}
+
+.col-12 {
+  flex: 0 0 100%;
+  max-width: 100%;
+  padding: 0 0.75rem;
+}
+
+.col-lg-10 {
+  @media (min-width: 992px) {
+    flex: 0 0 83.333333%;
+    max-width: 83.333333%;
+  }
+}
+
+.col-xl-8 {
+  @media (min-width: 1200px) {
+    flex: 0 0 66.666667%;
+    max-width: 66.666667%;
+  }
+}
+
+/* Utility classes */
+.h-100 { height: 100% !important; }
+.align-items-center { align-items: center !important; }
+.justify-content-center { justify-content: center !important; }
+
+/* Spinning animation */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

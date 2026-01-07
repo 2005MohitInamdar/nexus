@@ -1,0 +1,269 @@
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <button class="back-btn" (click)="onCancel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+    
+    <div class="navbar-center">
+      <h1 class="page-title">{{ isEditMode() ? 'Edit Job Posting' : 'Post New Job' }}</h1>
+    </div>
+    
+    <div class="navbar-right">
+      <!-- Empty for balance -->
+    </div>
+  </div>
+</nav>
+
+<!-- Main Form Container -->
+<div class="form-container">
+  
+  <!-- Success Message -->
+  <div class="success-alert" *ngIf="successMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22,4 12,14.01 9,11.01"/>
+    </svg>
+    {{ successMessage() }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading()">
+    <div class="loading-spinner"></div>
+    <span>Loading job details...</span>
+  </div>
+
+  <!-- Job Creation Form -->
+  <form [formGroup]="jobForm" (ngSubmit)="onSubmit(false)" class="job-form" *ngIf="!isLoading()">
+    
+    <!-- Basic Information Section -->
+    <div class="form-section">
+      <h2 class="section-title">Basic Information</h2>
+      
+      <div class="form-grid">
+        <!-- Company Name (Display Only) -->
+        <div class="form-group" id="company_name">
+          <label for="company_name">Company Name</label>
+          <input 
+            type="text" 
+            id="company_name" 
+            formControlName="company_name" 
+            placeholder="Loading company name..."
+            readonly>
+          <div class="help-text">This is automatically filled from your company profile</div>
+        </div>
+
+        <!-- Job Title -->
+        <div class="form-group">
+          <label for="title">Job Title *</label>
+          <input 
+            type="text" 
+            id="title" 
+            formControlName="title" 
+            placeholder="e.g. Software Developer Intern"
+            [class.error]="getFieldError('title')">
+          <div class="error-message" *ngIf="getFieldError('title')">
+            {{ getFieldError('title') }}
+          </div>
+        </div>
+
+        <!-- Job Type -->
+        <div class="form-group">
+          <label for="job_type">Job Type *</label>
+          <select id="job_type" formControlName="job_type">
+            <option value="internship">Internship</option>
+            <option value="full-time">Full-time</option>
+          </select>
+        </div>
+
+        <!-- Location -->
+        <div class="form-group">
+          <label for="location">Location *</label>
+          <input 
+            type="text" 
+            id="location" 
+            formControlName="location" 
+            placeholder="e.g. Mumbai, Maharashtra"
+            [class.error]="getFieldError('location')">
+          <div class="error-message" *ngIf="getFieldError('location')">
+            {{ getFieldError('location') }}
+          </div>
+        </div>
+
+        <!-- CTC/Stipend -->
+        <div class="form-group">
+          <label for="ctc_stipend">
+            {{ jobForm.get('job_type')?.value === 'internship' ? 'Stipend (₹/month)' : 'CTC (₹ LPA)' }} *
+          </label>
+          <input 
+            type="number" 
+            id="ctc_stipend" 
+            formControlName="ctc_stipend" 
+            [placeholder]="jobForm.get('job_type')?.value === 'internship' ? 'e.g. 25000' : 'e.g. 8.5'"
+            [class.error]="getFieldError('ctc_stipend')">
+          <div class="error-message" *ngIf="getFieldError('ctc_stipend')">
+            {{ getFieldError('ctc_stipend') }}
+          </div>
+        </div>
+
+        <!-- Application Deadline -->
+        <div class="form-group">
+          <label for="deadline">Application Deadline *</label>
+          <input 
+            type="date" 
+            id="deadline" 
+            formControlName="deadline"
+            [class.error]="getFieldError('deadline')">
+          <div class="error-message" *ngIf="getFieldError('deadline')">
+            {{ getFieldError('deadline') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Job Description -->
+      <div class="form-group full-width">
+        <label for="description">Job Description *</label>
+        <textarea 
+          id="description" 
+          formControlName="description" 
+          rows="6"
+          placeholder="Describe the role, responsibilities, and what you're looking for in candidates..."
+          [class.error]="getFieldError('description')"></textarea>
+        <div class="error-message" *ngIf="getFieldError('description')">
+          {{ getFieldError('description') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Eligibility Criteria Section -->
+    <div class="form-section">
+      <h2 class="section-title">Eligibility Criteria</h2>
+      
+      <div class="form-grid">
+        <!-- Minimum CGPA -->
+        <div class="form-group">
+          <label for="minimum_cgpa">Minimum CGPA *</label>
+          <input 
+            type="number" 
+            id="minimum_cgpa" 
+            formControlName="minimum_cgpa" 
+            step="0.1"
+            min="0"
+            max="10"
+            placeholder="e.g. 7.5"
+            [class.error]="getFieldError('minimum_cgpa')">
+          <div class="error-message" *ngIf="getFieldError('minimum_cgpa')">
+            {{ getFieldError('minimum_cgpa') }}
+          </div>
+        </div>
+
+        <!-- Passing Year -->
+        <div class="form-group">
+          <label for="passing_year">Passing Year *</label>
+          <input 
+            type="number" 
+            id="passing_year" 
+            formControlName="passing_year" 
+            min="2024"
+            max="2030"
+            placeholder="e.g. 2025"
+            [class.error]="getFieldError('passing_year')">
+          <div class="error-message" *ngIf="getFieldError('passing_year')">
+            {{ getFieldError('passing_year') }}
+          </div>
+        </div>
+
+        <!-- Backlogs Allowed -->
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="backlogs_allowed">
+            <span class="checkmark"></span>
+            Backlogs Allowed
+          </label>
+        </div>
+      </div>
+
+      <!-- Eligible Departments -->
+      <div class="form-group full-width">
+        <label>Eligible Departments *</label>
+        <div class="checkbox-grid">
+          <label class="checkbox-label" *ngFor="let dept of departments">
+            <input 
+              type="checkbox" 
+              [checked]="isDepartmentSelected(dept)"
+              (change)="onDepartmentChange(dept, $event)">
+            <span class="checkmark"></span>
+            {{ dept }}
+          </label>
+        </div>
+        <div class="error-message" *ngIf="eligibleDepartments.invalid && eligibleDepartments.touched">
+          Please select at least one department
+        </div>
+      </div>
+
+      <!-- Required Skills -->
+      <div class="form-group full-width">
+        <label for="required_skills">Required Skills</label>
+        <input 
+          type="text" 
+          id="required_skills" 
+          formControlName="required_skills" 
+          placeholder="e.g. JavaScript, React, Node.js (comma separated)">
+        <div class="help-text">Enter skills separated by commas</div>
+      </div>
+    </div>
+
+    <!-- Selection Process Section -->
+    <div class="form-section">
+      <h2 class="section-title">Selection Process</h2>
+      
+      <div class="form-group full-width">
+        <label>Selection Rounds</label>
+        <div class="checkbox-grid">
+          <label class="checkbox-label" *ngFor="let round of selectionRounds">
+            <input 
+              type="checkbox" 
+              [checked]="isSelectionRoundSelected(round)"
+              (change)="onSelectionRoundChange(round, $event)">
+            <span class="checkmark"></span>
+            {{ round }}
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="outline-btn" (click)="onCancel()" [disabled]="isSubmitting()">
+        Cancel
+      </button>
+      
+      <button type="button" class="outline-btn" (click)="onSubmit(true)" [disabled]="isSubmitting()">
+        <div class="loading-spinner" *ngIf="isSubmitting()"></div>
+        Save as Draft
+      </button>
+      
+      <button type="submit" class="action-btn" [disabled]="isSubmitting()">
+        <div class="loading-spinner" *ngIf="isSubmitting()"></div>
+        {{ isEditMode() ? 'Update & Publish' : 'Publish Job' }}
+      </button>
+    </div>
+
+  </form>
+</div>

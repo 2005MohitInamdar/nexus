@@ -1,0 +1,345 @@
+<!-- Placement Opportunities Component -->
+<div class="opportunities-container">
+  
+  <!-- Header Section -->
+  <div class="opportunities-header">
+    <div class="header-content">
+      <h1 class="page-title">Placement Opportunities</h1>
+      <p class="page-subtitle">Discover and apply to exciting career opportunities</p>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+      <div class="stat-item">
+        <span class="stat-value">{{ stats().total }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-item eligible">
+        <span class="stat-value">{{ stats().eligible }}</span>
+        <span class="stat-label">Eligible</span>
+      </div>
+      <div class="stat-item applied">
+        <span class="stat-value">{{ stats().applied }}</span>
+        <span class="stat-label">Applied</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search Section -->
+  <div class="filters-section">
+    <div class="filters-row">
+      <!-- Search Bar -->
+      <div class="search-container">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input 
+          type="text" 
+          placeholder="Search companies, roles, skills..." 
+          class="search-input"
+          [value]="searchQuery()"
+          (input)="onSearchChange($event)">
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="filter-buttons">
+        <button 
+          class="filter-btn"
+          [class.active]="selectedFilter() === 'all'"
+          (click)="setFilter('all')">
+          All ({{ stats().total }})
+        </button>
+        <button 
+          class="filter-btn eligible"
+          [class.active]="selectedFilter() === 'eligible'"
+          (click)="setFilter('eligible')">
+          Eligible ({{ stats().eligible }})
+        </button>
+        <button 
+          class="filter-btn applied"
+          [class.active]="selectedFilter() === 'applied'"
+          (click)="setFilter('applied')">
+          Applied ({{ stats().applied }})
+        </button>
+        <button 
+          class="filter-btn not-eligible"
+          [class.active]="selectedFilter() === 'not_eligible'"
+          (click)="setFilter('not_eligible')">
+          Not Eligible ({{ stats().not_eligible }})
+        </button>
+      </div>
+    </div>
+
+    <!-- Advanced Filters -->
+    <div class="advanced-filters">
+      <div class="filter-group">
+        <label>Job Type</label>
+        <select class="filter-select" [value]="selectedJobType()" (change)="onJobTypeChange($event)">
+          <option value="all">All Types</option>
+          <option value="internship">Internship</option>
+          <option value="full-time">Full-time</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Location</label>
+        <input 
+          type="text" 
+          placeholder="Filter by location..."
+          class="filter-input"
+          [value]="selectedLocation()"
+          (input)="onLocationChange($event)">
+      </div>
+
+      <div class="filter-group">
+        <label>Sort By</label>
+        <div class="sort-container">
+          <select class="filter-select" [value]="sortBy()" (change)="onSortChange($event)">
+            <option value="deadline">Deadline</option>
+            <option value="ctc">Salary/Stipend</option>
+            <option value="company">Company Name</option>
+            <option value="created">Recently Added</option>
+          </select>
+          <button class="sort-order-btn" (click)="toggleSortOrder()">
+            <svg *ngIf="sortOrder() === 'asc'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M7 12h10m-7 6h4"/>
+            </svg>
+            <svg *ngIf="sortOrder() === 'desc'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 18h18M7 12h10m-7 6h4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="clear-filters-btn" (click)="clearFilters()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+        </svg>
+        Clear Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading()">
+    <div class="loading-spinner"></div>
+    <span class="loading-text">Loading opportunities...</span>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!isLoading() && filteredOpportunities().length === 0 && !errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+    </svg>
+    <h3>No Opportunities Found</h3>
+    <p *ngIf="selectedFilter() === 'all'">Check back later for new placement opportunities.</p>
+    <p *ngIf="selectedFilter() !== 'all'">Try adjusting your filters to see more opportunities.</p>
+    <button class="outline-btn" (click)="clearFilters()" *ngIf="selectedFilter() !== 'all' || searchQuery() || selectedJobType() !== 'all' || selectedLocation()">
+      Clear All Filters
+    </button>
+  </div>
+
+  <!-- Opportunities Grid -->
+  <div class="opportunities-grid" *ngIf="!isLoading() && filteredOpportunities().length > 0">
+    <div 
+      class="opportunity-card" 
+      *ngFor="let opportunity of filteredOpportunities()" 
+      [class.deadline-near]="isDeadlineNear(opportunity.deadline)"
+      [class.applied]="opportunity.eligibility_status === 'applied'"
+      [class.not-eligible]="opportunity.eligibility_status === 'not_eligible'">
+      
+      <!-- Card Header -->
+      <div class="card-header">
+        <div class="company-info">
+          <div class="company-logo" *ngIf="opportunity.company_logo">
+            <img [src]="opportunity.company_logo" [alt]="opportunity.company_name + ' logo'">
+          </div>
+          <div class="company-logo placeholder" *ngIf="!opportunity.company_logo">
+            {{ opportunity.company_name.charAt(0).toUpperCase() }}
+          </div>
+          <div class="company-details">
+            <h3 class="company-name">{{ opportunity.company_name }}</h3>
+            <span class="job-title">{{ opportunity.title }}</span>
+            <div class="job-meta">
+              <span class="job-type" [class]="opportunity.job_type">
+                {{ opportunity.job_type | titlecase }}
+              </span>
+              <span class="job-id">#{{ opportunity.id }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-badges">
+          <div class="eligibility-badge" [class]="getEligibilityBadgeClass(opportunity.eligibility_status)">
+            {{ opportunity.eligibility_status === 'not_eligible' ? 'Not Eligible' : 
+               opportunity.eligibility_status === 'eligible' ? 'Eligible' : 'Applied' }}
+          </div>
+          <div class="deadline-badge" [class.urgent]="isDeadlineNear(opportunity.deadline)">
+            {{ getDaysRemaining(opportunity.deadline) }}d left
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Content -->
+      <div class="card-content">
+        <!-- Job Details -->
+        <div class="job-details">
+          <div class="detail-row">
+            <div class="detail-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span>{{ opportunity.location }}</span>
+            </div>
+            
+            <div class="detail-item salary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              <span>{{ formatSalary(opportunity.ctc_stipend, opportunity.job_type) }}</span>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+              </svg>
+              <span class="deadline" [class.urgent]="isDeadlineNear(opportunity.deadline)">
+                Apply by {{ formatDate(opportunity.deadline) }}
+              </span>
+            </div>
+
+            <div class="detail-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+              </svg>
+              <span>Min CGPA: {{ opportunity.minimum_cgpa }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Requirements -->
+        <div class="requirements-section">
+          <div class="requirement-item" *ngIf="opportunity.eligible_departments.length > 0">
+            <strong>Departments:</strong>
+            <div class="tags">
+              <span class="tag" *ngFor="let dept of opportunity.eligible_departments.slice(0, 3)">
+                {{ dept }}
+              </span>
+              <span class="tag more" *ngIf="opportunity.eligible_departments.length > 3">
+                +{{ opportunity.eligible_departments.length - 3 }} more
+              </span>
+            </div>
+          </div>
+
+          <div class="requirement-item" *ngIf="opportunity.required_skills.length > 0">
+            <strong>Skills:</strong>
+            <div class="tags">
+              <span class="tag skill" *ngFor="let skill of opportunity.required_skills.slice(0, 4)">
+                {{ skill }}
+              </span>
+              <span class="tag more" *ngIf="opportunity.required_skills.length > 4">
+                +{{ opportunity.required_skills.length - 4 }} more
+              </span>
+            </div>
+          </div>
+
+          <div class="requirement-item" *ngIf="opportunity.selection_rounds.length > 0">
+            <strong>Selection Process:</strong>
+            <div class="selection-rounds">
+              <span class="round" *ngFor="let round of opportunity.selection_rounds.slice(0, 3)">
+                {{ round }}
+              </span>
+              <span class="round more" *ngIf="opportunity.selection_rounds.length > 3">
+                +{{ opportunity.selection_rounds.length - 3 }} more
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional Info -->
+        <div class="additional-info" *ngIf="!opportunity.backlogs_allowed">
+          <div class="info-item warning">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span>No backlogs allowed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Actions -->
+      <div class="card-actions">
+        <button class="outline-btn" (click)="viewOpportunityDetails(opportunity.id)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          View Details
+        </button>
+        
+        <button 
+          class="action-btn" 
+          *ngIf="opportunity.eligibility_status === 'eligible'"
+          (click)="applyToOpportunity(opportunity)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          Apply Now
+        </button>
+
+        <button 
+          class="applied-btn" 
+          *ngIf="opportunity.eligibility_status === 'applied'"
+          disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22,4 12,14.01 9,11.01"/>
+          </svg>
+          Applied
+        </button>
+
+        <button 
+          class="disabled-btn" 
+          *ngIf="opportunity.eligibility_status === 'not_eligible'"
+          disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+          Not Eligible
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load More Button (if pagination is needed) -->
+  <div class="load-more-section" *ngIf="!isLoading() && filteredOpportunities().length > 0">
+    <p class="results-count">
+      Showing {{ filteredOpportunities().length }} of {{ opportunities().length }} opportunities
+    </p>
+  </div>
+
+</div>

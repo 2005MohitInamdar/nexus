@@ -1,0 +1,312 @@
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <button class="back-btn" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+    
+    <div class="navbar-center">
+      <h1 class="page-title">AI Career Roadmap</h1>
+    </div>
+    
+    <div class="navbar-right">
+      <button class="btn btn-outline" (click)="generateNewRoadmap()" *ngIf="showRoadmapDetails()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New Roadmap
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="roadmap-container">
+  
+  <!-- Success Message -->
+  <div class="success-alert" *ngIf="successMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22,4 12,14.01 9,11.01"/>
+    </svg>
+    {{ successMessage() }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Roadmap Generator Form -->
+  <div class="generator-section" *ngIf="!showRoadmapDetails()">
+    <div class="generator-header">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </div>
+      <h2>Generate Your Personalized Learning Roadmap</h2>
+      <p>Get AI-powered career guidance tailored to your goals using DeepSeek R1</p>
+    </div>
+
+    <form [formGroup]="roadmapForm" (ngSubmit)="onSubmit()" class="roadmap-form">
+      
+      <!-- Target Skill -->
+      <div class="form-section">
+        <div class="form-group">
+          <label for="target_skill">Target Skill/Role *</label>
+          <input 
+            type="text" 
+            id="target_skill" 
+            formControlName="target_skill" 
+            placeholder="e.g., Frontend Developer, Machine Learning, DSA"
+            [class.error]="getFieldError('target_skill')">
+          <div class="error-message" *ngIf="getFieldError('target_skill')">
+            {{ getFieldError('target_skill') }}
+          </div>
+          
+          <!-- Skill Suggestions -->
+          <div class="suggestions">
+            <span class="suggestions-label">Popular Skills:</span>
+            <div class="suggestion-chips">
+              <button type="button" 
+                      class="suggestion-chip" 
+                      *ngFor="let skill of skillSuggestions.slice(0, 8)"
+                      (click)="selectSkillSuggestion(skill)">
+                {{ skill }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Company -->
+        <div class="form-group">
+          <label for="target_company">Target Company (Optional)</label>
+          <input 
+            type="text" 
+            id="target_company" 
+            formControlName="target_company" 
+            placeholder="e.g., Google, Microsoft, Amazon">
+          
+          <!-- Company Suggestions -->
+          <div class="suggestions">
+            <span class="suggestions-label">Top Companies:</span>
+            <div class="suggestion-chips">
+              <button type="button" 
+                      class="suggestion-chip" 
+                      *ngFor="let company of companySuggestions.slice(0, 6)"
+                      (click)="selectCompanySuggestion(company)">
+                {{ company }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Duration -->
+        <div class="form-group">
+          <label for="duration">Learning Duration *</label>
+          <select id="duration" formControlName="duration">
+            <option value="1 month">1 Month</option>
+            <option value="3 months">3 Months</option>
+            <option value="6 months">6 Months</option>
+            <option value="1 year">1 Year</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn-action generate-btn" [disabled]="isGenerating() || roadmapForm.invalid">
+          <div class="loading-spinner" *ngIf="isGenerating()"></div>
+          <svg *ngIf="!isGenerating()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          {{ isGenerating() ? 'Generating Roadmap...' : 'Generate AI Roadmap' }}
+        </button>
+      </div>
+
+    </form>
+
+    <!-- Existing Roadmaps -->
+    <div class="existing-roadmaps" *ngIf="!isLoadingRoadmaps() && existingRoadmaps().length > 0">
+      <h3>Your Previous Roadmaps</h3>
+      <div class="roadmaps-grid">
+        <div class="roadmap-card" *ngFor="let roadmap of existingRoadmaps()" (click)="viewRoadmapDetails(roadmap)">
+          <div class="roadmap-header">
+            <h4>{{ roadmap.target_skill }}</h4>
+            <span class="roadmap-date">{{ formatDate(roadmap.created_at) }}</span>
+          </div>
+          <div class="roadmap-info">
+            <span class="duration">{{ roadmap.duration }}</span>
+            <span class="company" *ngIf="roadmap.target_company">{{ roadmap.target_company }}</span>
+          </div>
+          <div class="roadmap-preview">
+            <span>{{ roadmap.roadmap_data.skill_breakdown.length || 0 }} Skills</span>
+            <span>{{ roadmap.roadmap_data.learning_phases.length || 0 }} Phases</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Existing Roadmaps -->
+    <div class="loading-section" *ngIf="isLoadingRoadmaps()">
+      <div class="loading-spinner"></div>
+      <span>Loading your roadmaps...</span>
+    </div>
+
+  </div>
+
+  <!-- Roadmap Details View -->
+  <div class="roadmap-details" *ngIf="showRoadmapDetails() && selectedRoadmap()">
+    <div class="details-header">
+      <div class="roadmap-title">
+        <h2>{{ selectedRoadmap()?.target_skill }} Roadmap</h2>
+        <div class="roadmap-meta">
+          <span class="duration">{{ selectedRoadmap()?.duration }}</span>
+          <span class="company" *ngIf="selectedRoadmap()?.target_company">for {{ selectedRoadmap()?.target_company }}</span>
+          <span class="created-date">Created {{ formatDate(selectedRoadmap()?.created_at!) }}</span>
+        </div>
+      </div>
+      <button class="close-btn" (click)="closeRoadmapDetails()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="roadmap-content">
+      
+      <!-- Skill Breakdown -->
+      <div class="roadmap-section" *ngIf="selectedRoadmap()?.roadmap_data?.skill_breakdown">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11H1v3h8v3l3-4-3-4v2z"/>
+            <path d="M22 12h-7"/>
+          </svg>
+          Core Skills to Master
+        </h3>
+        <div class="skills-grid">
+          <div class="skill-item" *ngFor="let skill of selectedRoadmap()?.roadmap_data?.skill_breakdown">
+            <div class="skill-header">
+              <h4>{{ skill.skill }}</h4>
+              <span class="importance-badge" [class]="'importance-' + skill.importance">
+                {{ skill.importance }}
+              </span>
+            </div>
+            <p class="skill-time">{{ skill.estimated_time }}</p>
+            <div class="prerequisites" *ngIf="skill.prerequisites && skill.prerequisites.length > 0">
+              <strong>Prerequisites:</strong>
+              <span class="prereq-tag" *ngFor="let prereq of skill.prerequisites">{{ prereq }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Learning Phases -->
+      <div class="roadmap-section" *ngIf="selectedRoadmap()?.roadmap_data?.learning_phases">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12,6 12,12 16,14"/>
+          </svg>
+          Learning Phases
+        </h3>
+        <div class="phases-timeline">
+          <div class="phase-item" *ngFor="let phase of selectedRoadmap()?.roadmap_data?.learning_phases; let i = index">
+            <div class="phase-number">{{ i + 1 }}</div>
+            <div class="phase-content">
+              <h4>{{ phase.title }}</h4>
+              <p class="phase-description">{{ phase.description }}</p>
+              <div class="phase-duration">Duration: {{ phase.duration }}</div>
+              <div class="phase-topics" *ngIf="phase.topics && phase.topics.length > 0">
+                <strong>Topics:</strong>
+                <span class="topic-tag" *ngFor="let topic of phase.topics">{{ topic }}</span>
+              </div>
+              <div class="phase-deliverables" *ngIf="phase.deliverables && phase.deliverables.length > 0">
+                <strong>Deliverables:</strong>
+                <ul>
+                  <li *ngFor="let deliverable of phase.deliverables">{{ deliverable }}</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Plan -->
+      <div class="roadmap-section" *ngIf="selectedRoadmap()?.roadmap_data?.weekly_plan">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          Weekly Study Plan
+        </h3>
+        <div class="weekly-plan">
+          <div class="week-item" *ngFor="let week of selectedRoadmap()?.roadmap_data?.weekly_plan; let i = index">
+            <div class="week-header">
+              <h4>Week {{ week.week }}</h4>
+              <span class="week-hours">{{ week.estimated_hours }} hours</span>
+            </div>
+            <div class="week-content">
+              <div class="week-focus" *ngIf="week.focus_areas && week.focus_areas.length > 0">
+                <strong>Focus Areas:</strong>
+                <span class="focus-tag" *ngFor="let focus of week.focus_areas">{{ focus }}</span>
+              </div>
+              <div class="week-tasks" *ngIf="week.tasks && week.tasks.length > 0">
+                <strong>Tasks:</strong>
+                <div class="task-item" *ngFor="let task of week.tasks">
+                  <span class="task-type" [class]="'task-' + task.type">{{ task.type }}</span>
+                  <span class="task-name">{{ task.task }}</span>
+                  <span class="task-time">{{ task.estimated_time }}</span>
+                  <span class="task-priority" [class]="'priority-' + task.priority">{{ task.priority }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice Suggestions -->
+      <div class="roadmap-section" *ngIf="selectedRoadmap()?.roadmap_data?.practice_suggestions">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          Practice Suggestions
+        </h3>
+        <div class="suggestions-list">
+          <div class="suggestion-category" *ngFor="let suggestion of selectedRoadmap()?.roadmap_data?.practice_suggestions">
+            <h4>{{ suggestion.category }}</h4>
+            <ul>
+              <li *ngFor="let item of suggestion.suggestions">{{ item }}</li>
+            </ul>
+            <div class="platforms" *ngIf="suggestion.platforms && suggestion.platforms.length > 0">
+              <strong>Recommended Platforms:</strong>
+              <span class="platform-tag" *ngFor="let platform of suggestion.platforms">{{ platform }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

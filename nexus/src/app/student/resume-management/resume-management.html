@@ -1,0 +1,790 @@
+<!-- Resume Management Component -->
+<div class="resume-container">
+  
+  <!-- Header Section -->
+  <div class="resume-header">
+    <div class="header-content">
+      <button class="back-btn" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+      <h1 class="page-title">Resume Management</h1>
+      <p class="page-subtitle">Upload and manage your resume with AI-powered parsing</p>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button 
+      class="tab-btn"
+      [class.active]="activeTab() === 'upload'"
+      (click)="setActiveTab('upload')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7,10 12,15 17,10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Upload Resume
+    </button>
+    
+    <button 
+      class="tab-btn"
+      [class.active]="activeTab() === 'edit'"
+      [disabled]="!resumeData()"
+      (click)="setActiveTab('edit')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+      Edit Information
+    </button>
+    
+    <button 
+      class="tab-btn"
+      [class.active]="activeTab() === 'preview'"
+      [disabled]="!previewData()"
+      (click)="setActiveTab('preview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      Preview Resume
+    </button>
+  </div>
+
+  <!-- Error/Success Messages -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <div class="success-alert" *ngIf="successMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22,4 12,14.01 9,11.01"/>
+    </svg>
+    {{ successMessage() }}
+  </div>
+
+  <!-- Upload Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'upload'">
+    <div class="upload-section">
+      
+      <!-- Existing Data Notice -->
+      <div class="info-card" *ngIf="resumeData()">
+        <div class="info-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <h4>You have existing resume data</h4>
+        </div>
+        <p>You can upload a new resume to replace your current data, or switch to the "Edit Information" tab to modify your existing information.</p>
+        <div class="info-actions">
+          <button type="button" class="btn btn-outline" (click)="setActiveTab('edit')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Edit Current Data
+          </button>
+          <button type="button" class="btn btn-outline" (click)="startFreshUpload()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Upload New Resume
+          </button>
+        </div>
+      </div>
+
+      <div class="upload-area" [class.has-file]="selectedFile()">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        
+        <div class="upload-content">
+          <h3 *ngIf="!selectedFile()">Upload Your Resume</h3>
+          <h3 *ngIf="selectedFile()">{{ selectedFile()?.name }}</h3>
+          
+          <p *ngIf="!selectedFile()">
+            Drag and drop your resume here, or click to browse
+          </p>
+          <p *ngIf="selectedFile()">
+            File selected: {{ (selectedFile()?.size || 0) / 1024 / 1024 | number:'1.1-1' }}MB
+          </p>
+          
+          <input 
+            type="file" 
+            id="resume-upload" 
+            accept=".pdf,.doc,.docx"
+            (change)="onFileSelected($event)"
+            hidden>
+          
+          <label for="resume-upload" class="upload-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            {{ selectedFile() ? 'Change File' : 'Choose File' }}
+          </label>
+        </div>
+      </div>
+
+      <div class="file-requirements">
+        <h4>File Requirements:</h4>
+        <ul>
+          <li>Supported formats: PDF, DOC, DOCX</li>
+          <li>Maximum file size: 5MB</li>
+          <li>Clear, readable text for best AI parsing results</li>
+        </ul>
+      </div>
+
+      <div class="upload-actions" *ngIf="selectedFile()">
+        <button 
+          class="btn btn-action" 
+          (click)="uploadResume()"
+          [disabled]="isUploading()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="!isUploading()">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+          <div class="loading-spinner" *ngIf="isUploading()"></div>
+          {{ isUploading() ? 'Processing...' : 'Upload & Parse with AI' }}
+        </button>
+      </div>
+
+      <!-- Upload Progress -->
+      <div class="upload-progress" *ngIf="isUploading()">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="uploadProgress()"></div>
+        </div>
+        <p class="progress-text">{{ uploadProgress() }}% - AI is parsing your resume...</p>
+      </div>
+    </div>
+
+    <!-- AI Features Info -->
+    <div class="ai-features">
+      <h3>AI-Powered Resume Parsing</h3>
+      <div class="features-grid">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <h4>Smart Text Extraction</h4>
+          <p>Advanced OCR and text parsing using Groq AI</p>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+          <h4>Structured Data</h4>
+          <p>Automatically organizes education, skills, and experience</p>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+          </div>
+          <h4>Editable Results</h4>
+          <p>Review and edit all extracted information</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'edit'">
+    <div class="edit-section">
+      <form [formGroup]="resumeForm" (ngSubmit)="saveResumeData()" class="resume-form">
+        
+        <!-- Personal Information -->
+        <div class="form-section">
+          <h3>Personal Information</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Full Name *</label>
+              <input 
+                type="text" 
+                id="name" 
+                formControlName="name"
+                [class.error]="isFieldInvalid('name')"
+                placeholder="Enter your full name">
+              <div class="error-message" *ngIf="isFieldInvalid('name')">
+                {{ getFieldError('name') }}
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email *</label>
+              <input 
+                type="email" 
+                id="email" 
+                formControlName="email"
+                [class.error]="isFieldInvalid('email')"
+                placeholder="Enter your email">
+              <div class="error-message" *ngIf="isFieldInvalid('email')">
+                {{ getFieldError('email') }}
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="phone">Phone *</label>
+              <input 
+                type="tel" 
+                id="phone" 
+                formControlName="phone"
+                [class.error]="isFieldInvalid('phone')"
+                placeholder="Enter your phone number">
+              <div class="error-message" *ngIf="isFieldInvalid('phone')">
+                {{ getFieldError('phone') }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>Education</h3>
+            <button type="button" class="btn btn-outline" (click)="addEducation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Education
+            </button>
+          </div>
+          
+          <div class="education-items" formArrayName="education">
+            <div class="education-item" *ngFor="let education of educationArray.controls; let i = index" [formGroupName]="i">
+              <div class="item-header">
+                <h4>Education {{ i + 1 }}</h4>
+                <button type="button" class="remove-btn" (click)="removeEducation(i)" title="Remove education">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Institution *</label>
+                  <input type="text" formControlName="institution" placeholder="University/College name">
+                </div>
+                <div class="form-group">
+                  <label>Degree *</label>
+                  <input type="text" formControlName="degree" placeholder="Bachelor's, Master's, etc.">
+                </div>
+                <div class="form-group">
+                  <label>Field of Study *</label>
+                  <input type="text" formControlName="field_of_study" placeholder="Computer Science, etc.">
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Start Date *</label>
+                  <input type="date" formControlName="start_date">
+                </div>
+                <div class="form-group">
+                  <label>End Date *</label>
+                  <input type="date" formControlName="end_date">
+                </div>
+                <div class="form-group">
+                  <label>CGPA</label>
+                  <input type="number" formControlName="cgpa" placeholder="0.0" min="0" max="10" step="0.01">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>Skills</h3>
+            <button type="button" class="btn btn-outline" (click)="addSkill()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Skill
+            </button>
+          </div>
+          
+          <div class="skills-container" formArrayName="skills">
+            <div class="skills-detected" *ngIf="skillsArray.length > 0">
+              <div class="skill-box" *ngFor="let skill of skillsArray.controls; let i = index">
+                <input 
+                  type="text" 
+                  [formControlName]="i" 
+                  placeholder="Enter skill"
+                  class="skill-input">
+                <button type="button" class="skill-delete-btn" (click)="removeSkill(i)" title="Remove skill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            
+            <div class="skills-empty" *ngIf="skillsArray.length === 0">
+              <div class="empty-skills-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16,18 22,12 16,6"/>
+                  <polyline points="8,6 2,12 8,18"/>
+                </svg>
+              </div>
+              <h4>No Skills Added</h4>
+              <p>Add your technical skills to showcase your expertise</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>Projects</h3>
+            <button type="button" class="btn btn-outline" (click)="addProject()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Project
+            </button>
+          </div>
+          
+          <div class="project-items" formArrayName="projects">
+            <div class="project-item" *ngFor="let project of projectsArray.controls; let i = index" [formGroupName]="i">
+              <div class="item-header">
+                <h4>Project {{ i + 1 }}</h4>
+                <button type="button" class="remove-btn" (click)="removeProject(i)" title="Remove project">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Project Title *</label>
+                  <input type="text" formControlName="title" placeholder="Project name">
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>Description *</label>
+                <textarea formControlName="description" placeholder="Describe your project" rows="3"></textarea>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>GitHub URL</label>
+                  <input type="url" formControlName="github_url" placeholder="https://github.com/...">
+                </div>
+                <div class="form-group">
+                  <label>Live URL</label>
+                  <input type="url" formControlName="live_url" placeholder="https://...">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Experience Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>Experience</h3>
+            <button type="button" class="btn btn-outline" (click)="addExperience()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Experience
+            </button>
+          </div>
+          
+          <div class="experience-items" formArrayName="experience">
+            <div class="experience-item" *ngFor="let experience of experienceArray.controls; let i = index" [formGroupName]="i">
+              <div class="item-header">
+                <h4>Experience {{ i + 1 }}</h4>
+                <button type="button" class="remove-btn" (click)="removeExperience(i)" title="Remove experience">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Company *</label>
+                  <input type="text" formControlName="company" placeholder="Company name">
+                </div>
+                <div class="form-group">
+                  <label>Position *</label>
+                  <input type="text" formControlName="position" placeholder="Job title">
+                </div>
+                <div class="form-group">
+                  <label>Location</label>
+                  <input type="text" formControlName="location" placeholder="City, Country">
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>Description *</label>
+                <textarea formControlName="description" placeholder="Describe your role and achievements" rows="3"></textarea>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Start Date *</label>
+                  <input type="date" formControlName="start_date">
+                </div>
+                <div class="form-group">
+                  <label>End Date</label>
+                  <input type="date" formControlName="end_date" [disabled]="experience.get('is_current')?.value">
+                </div>
+                <div class="form-group checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" formControlName="is_current">
+                    <span class="checkmark"></span>
+                    Currently working here
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certifications Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>Certifications & Licenses</h3>
+            <button type="button" class="btn btn-outline" (click)="addCertification()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Certification
+            </button>
+          </div>
+          
+          <div class="certification-items" formArrayName="certifications">
+            <div class="certification-item" *ngFor="let certification of certificationsArray.controls; let i = index" [formGroupName]="i">
+              <div class="item-header">
+                <h4>Certification {{ i + 1 }}</h4>
+                <button type="button" class="remove-btn" (click)="removeCertification(i)" title="Remove certification">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Certification Name *</label>
+                  <input type="text" formControlName="name" placeholder="e.g., AWS Certified Solutions Architect">
+                </div>
+                <div class="form-group">
+                  <label>Issuing Organization *</label>
+                  <input type="text" formControlName="issuer" placeholder="e.g., Amazon Web Services">
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Issue Date</label>
+                  <input type="date" formControlName="issue_date">
+                </div>
+                <div class="form-group">
+                  <label>Expiry Date</label>
+                  <input type="date" formControlName="expiry_date">
+                  <small class="field-hint">Leave blank if certification doesn't expire</small>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Credential ID</label>
+                  <input type="text" formControlName="credential_id" placeholder="Certificate ID or license number">
+                  <small class="field-hint">Unique identifier for verification</small>
+                </div>
+                <div class="form-group">
+                  <label>Certificate URL</label>
+                  <input type="url" formControlName="url" placeholder="https://...">
+                  <small class="field-hint">Link to digital certificate or verification page</small>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Empty state for certifications -->
+            <div class="empty-state" *ngIf="certificationsArray.length === 0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+              <h4>No Certifications Added</h4>
+              <p>Add your professional certifications, licenses, and credentials to showcase your expertise.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements Section -->
+        <div class="form-section">
+          <div class="section-header">
+            <h3>Achievements & Awards</h3>
+            <button type="button" class="btn btn-outline btn-sm" (click)="addAchievement()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add Achievement
+            </button>
+          </div>
+          
+          <div formArrayName="achievements">
+            <div *ngFor="let achievement of achievementsArray.controls; let i = index" class="form-group-container">
+              <div class="form-group-header">
+                <h4>Achievement {{ i + 1 }}</h4>
+                <button type="button" class="remove-btn" (click)="removeAchievement(i)" title="Remove achievement">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+              
+              <div class="form-group">
+                <label>Achievement Description *</label>
+                <textarea [formControlName]="i" placeholder="Describe your achievement, award, or recognition" rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" (click)="resetForm()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+              <path d="M3 21v-5h5"/>
+            </svg>
+            Reset Form
+          </button>
+          
+          <button type="submit" class="btn btn-action" [disabled]="isSaving() || resumeForm.invalid">
+            <div class="loading-spinner" *ngIf="isSaving()"></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="!isSaving()">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17,21 17,13 7,13 7,21"/>
+              <polyline points="7,3 7,8 15,8"/>
+            </svg>
+            {{ isSaving() ? 'Saving...' : 'Save Resume Data' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Tab -->
+  <div class="tab-content" *ngIf="activeTab() === 'preview'">
+    <div class="preview-section" *ngIf="previewData()">
+      <div class="preview-header">
+        <h3>Resume Preview</h3>
+        <div class="preview-actions">
+          <button class="btn btn-outline" (click)="setActiveTab('edit')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Edit Information
+          </button>
+          
+          <button class="btn btn-action" (click)="downloadResume()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="resume-preview">
+        <!-- Personal Info -->
+        <div class="preview-section-item">
+          <h4>Personal Information</h4>
+          <div class="personal-info">
+            <h2>{{ previewData()?.name }}</h2>
+            <div class="contact-info">
+              <span>{{ previewData()?.email }}</span>
+              <span>{{ previewData()?.phone }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="preview-section-item" *ngIf="previewData()?.education && previewData()!.education.length > 0">
+          <h4>Education</h4>
+          <div class="education-list">
+            <div class="education-entry" *ngFor="let edu of previewData()!.education">
+              <div class="entry-header">
+                <h5>{{ edu.degree }} in {{ edu.field_of_study }}</h5>
+                <span class="entry-date">{{ formatDate(edu.start_date) }} - {{ formatDate(edu.end_date) }}</span>
+              </div>
+              <p class="entry-institution">{{ edu.institution }}</p>
+              <p class="entry-grade" *ngIf="edu.cgpa">CGPA: {{ edu.cgpa }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="preview-section-item" *ngIf="previewData()?.skills && previewData()!.skills.length > 0">
+          <h4>Skills</h4>
+          <div class="skills-list">
+            <span class="skill-tag" *ngFor="let skill of previewData()!.skills">{{ skill }}</span>
+          </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="preview-section-item" *ngIf="previewData()?.projects && previewData()!.projects.length > 0">
+          <h4>Projects</h4>
+          <div class="projects-list">
+            <div class="project-entry" *ngFor="let project of previewData()!.projects">
+              <div class="entry-header">
+                <h5>{{ project.title }}</h5>
+                <div class="project-links">
+                  <a *ngIf="project.github_url" [href]="project.github_url" target="_blank" class="project-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+                    </svg>
+                    GitHub
+                  </a>
+                  <a *ngIf="project.live_url" [href]="project.live_url" target="_blank" class="project-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                    Live Demo
+                  </a>
+                </div>
+              </div>
+              <p class="entry-description">{{ project.description }}</p>
+              <div class="project-technologies" *ngIf="project.technologies && project.technologies.length > 0">
+                <span class="tech-tag" *ngFor="let tech of project.technologies">{{ tech }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Experience -->
+        <div class="preview-section-item" *ngIf="previewData()?.experience && previewData()!.experience.length > 0">
+          <h4>Experience</h4>
+          <div class="experience-list">
+            <div class="experience-entry" *ngFor="let exp of previewData()!.experience">
+              <div class="entry-header">
+                <h5>{{ exp.position }}</h5>
+                <span class="entry-date">
+                  {{ formatDate(exp.start_date) }} - {{ exp.is_current ? 'Present' : formatDate(exp.end_date) }}
+                </span>
+              </div>
+              <p class="entry-company">{{ exp.company }} <span *ngIf="exp.location">• {{ exp.location }}</span></p>
+              <p class="entry-description">{{ exp.description }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Certifications -->
+        <div class="preview-section-item" *ngIf="previewData()?.certifications && (previewData()?.certifications?.length || 0) > 0">
+          <h4>Certifications & Licenses</h4>
+          <div class="certifications-list">
+            <div class="certification-entry" *ngFor="let cert of previewData()?.certifications">
+              <div class="entry-header">
+                <h5>{{ cert.name }}</h5>
+                <span class="entry-date" *ngIf="cert.issue_date">
+                  {{ formatDate(cert.issue_date) }}
+                  <span *ngIf="cert.expiry_date"> - {{ formatDate(cert.expiry_date) }}</span>
+                </span>
+              </div>
+              <p class="entry-institution">{{ cert.issuer }}</p>
+              <div class="certification-details" *ngIf="cert.credential_id || cert.url">
+                <p class="credential-id" *ngIf="cert.credential_id">
+                  <strong>Credential ID:</strong> {{ cert.credential_id }}
+                </p>
+                <p class="certification-link" *ngIf="cert.url">
+                  <a [href]="cert.url" target="_blank" class="project-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                    </svg>
+                    View Certificate
+                  </a>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="preview-section-item" *ngIf="previewData()?.achievements && (previewData()?.achievements?.length || 0) > 0">
+          <h4>Achievements & Awards</h4>
+          <div class="achievements-list">
+            <ul>
+              <li *ngFor="let achievement of previewData()?.achievements">{{ achievement }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-preview" *ngIf="!previewData()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14,2 14,8 20,8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+      <h3>No Resume Data Available</h3>
+      <p>Upload and edit your resume to see the preview here.</p>
+    </div>
+  </div>
+
+</div>

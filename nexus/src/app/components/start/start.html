@@ -1,0 +1,87 @@
+<div class="start-container bg-slate-50 min-h-screen">
+  <div class="start-fluid-container flex items-center justify-center px-4">
+    <div class="start-row w-full max-w-6xl flex flex-col items-center">
+      <div class="start-col w-full max-w-5xl">
+        <!-- Header Section -->
+        <div class="text-center mb-12">
+          <h1 class="display-title text-slate-900 font-bold text-5xl lg:text-6xl mb-4">Welcome to Nexus</h1>
+          <p class="lead-text text-slate-600 text-xl lg:text-2xl">Choose your role to get started with our platform</p>
+        </div>
+
+        <!-- User Type Cards -->
+        <div class="cards-row grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+          <!-- Student Card -->
+          <div class="card-col">
+            <div class="user-type-card bg-white border-2 border-slate-200 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-3 hover:border-blue-600 group" (click)="navigateToStudent()">
+              <div class="card-body p-8 text-center flex flex-col items-center h-full">
+                <div class="icon-wrapper w-20 h-20 bg-gradient-to-br from-blue-50 to-green-50 rounded-full flex items-center justify-center mb-6 border-2 border-blue-100 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                  <svg class="user-icon w-10 h-10 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                </div>
+                <h3 class="card-title text-slate-900 font-semibold text-2xl mb-4 group-hover:text-blue-600 transition-colors">Student</h3>
+                <p class="card-text text-slate-600 leading-relaxed text-base mb-6 flex-grow">Access your academic portal, view courses, assignments, and track your progress</p>
+                <div class="btn-wrapper inline-flex items-center gap-2 px-6 py-3 bg-slate-100 text-slate-900 rounded-lg font-semibold text-sm border border-slate-200 hover:bg-gradient-to-r hover:from-blue-600 hover:to-blue-700 hover:text-white hover:scale-105 transition-all duration-300">
+                  <span class="btn-text">Get Started</span>
+                  <svg class="arrow-icon w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Company Card -->
+          <div class="card-col">
+            <div class="user-type-card bg-white border-2 border-slate-200 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-3 hover:border-blue-600 group" (click)="navigateToCompany()">
+              <div class="card-body p-8 text-center flex flex-col items-center h-full">
+                <div class="icon-wrapper w-20 h-20 bg-gradient-to-br from-blue-50 to-green-50 rounded-full flex items-center justify-center mb-6 border-2 border-blue-100 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                  <svg class="user-icon w-10 h-10 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+                    <path d="M9 9v.01M9 12v.01M9 15v.01M13 9v.01M13 12v.01M13 15v.01"/>
+                  </svg>
+                </div>
+                <h3 class="card-title text-slate-900 font-semibold text-2xl mb-4 group-hover:text-blue-600 transition-colors">Company</h3>
+                <p class="card-text text-slate-600 leading-relaxed text-base mb-6 flex-grow">Manage recruitment drives, post job openings, and connect with talented students</p>
+                <div class="btn-wrapper inline-flex items-center gap-2 px-6 py-3 bg-slate-100 text-slate-900 rounded-lg font-semibold text-sm border border-slate-200 hover:bg-gradient-to-r hover:from-blue-600 hover:to-blue-700 hover:text-white hover:scale-105 transition-all duration-300">
+                  <span class="btn-text">Get Started</span>
+                  <svg class="arrow-icon w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- T&P Card -->
+          <div class="card-col">
+            <div class="user-type-card bg-white border-2 border-slate-200 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-3 hover:border-blue-600 group" (click)="navigateToTnP()">
+              <div class="card-body p-8 text-center flex flex-col items-center h-full">
+                <div class="icon-wrapper w-20 h-20 bg-gradient-to-br from-blue-50 to-green-50 rounded-full flex items-center justify-center mb-6 border-2 border-blue-100 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                  <svg class="user-icon w-10 h-10 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+                  </svg>
+                </div>
+                <h3 class="card-title text-slate-900 font-semibold text-2xl mb-4 group-hover:text-blue-600 transition-colors">Training & Placement</h3>
+                <p class="card-text text-slate-600 leading-relaxed text-base mb-6 flex-grow">Coordinate placement activities, manage student-company interactions, and oversee recruitment processes</p>
+                <div class="btn-wrapper inline-flex items-center gap-2 px-6 py-3 bg-slate-100 text-slate-900 rounded-lg font-semibold text-sm border border-slate-200 hover:bg-gradient-to-r hover:from-blue-600 hover:to-blue-700 hover:text-white hover:scale-105 transition-all duration-300">
+                  <span class="btn-text">Get Started</span>
+                  <svg class="arrow-icon w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Text -->
+        <div class="text-center">
+          <p class="footer-text text-slate-500 text-sm">Select your role to access the appropriate dashboard and features</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

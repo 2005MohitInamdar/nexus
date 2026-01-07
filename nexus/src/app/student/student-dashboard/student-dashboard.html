@@ -1,0 +1,476 @@
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <div class="student-info">
+        <h1 class="student-name">{{ getStudentName() }}</h1>
+        <!-- <div class="student-details">
+          <span class="prn">{{ getPRN() }}</span>
+          <span class="role-badge">Student</span>
+        </div> -->
+      </div>
+    </div>
+    
+    <div class="navbar-right">
+      <button class="profile-btn" type="button" (click)="navigateToProfile()">
+        <div class="profile-avatar">
+          {{ getStudentName().charAt(0).toUpperCase() }}
+        </div>
+      </button>
+      
+      <button class="logout-btn" type="button" (click)="onLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16,17 21,12 16,7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Dashboard Content -->
+<div class="dashboard-container">
+  
+  <!-- Success Message -->
+  <div class="success-alert" *ngIf="successMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22,4 12,14.01 9,11.01"/>
+    </svg>
+    {{ successMessage() }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Dashboard Overview (Stats Cards) -->
+  <section class="stats-section">
+    <h2 class="section-title">Dashboard Overview</h2>
+    
+    <div class="stats-grid">
+      <!-- Total Opportunities Card -->
+      <div class="stat-card card1">
+        <div class="stat-icon opportunities">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.total_opportunities || 0 }}
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Total Opportunities</div>
+        </div>
+      </div>
+
+      <!-- Eligible Opportunities Card -->
+      <div class="stat-card card2">
+        <div class="stat-icon eligible">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22,4 12,14.01 9,11.01"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.eligible_opportunities || 0 }}
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Eligible For</div>
+        </div>
+      </div>
+
+      <!-- Applications Sent Card -->
+      <div class="stat-card card3">
+        <div class="stat-icon applications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.applications_sent || 0 }}
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Applications Sent</div>
+        </div>
+      </div>
+
+      <!-- Profile Completeness Card -->
+      <div class="stat-card card4">
+        <div class="stat-icon profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.profile_completeness || 0 }}%
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Profile Complete</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Module Navigation -->
+  <section class="modules-section">
+    <div class="module-nav">
+      <button 
+        class="module-btn" 
+        [class.active]="activeModule() === 'opportunities'"
+        (click)="setActiveModule('opportunities')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+        </svg>
+        Placement Opportunities
+      </button>
+
+      <button 
+        class="module-btn" 
+        [class.active]="activeModule() === 'resume'"
+        (click)="setActiveModule('resume')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+        </svg>
+        Resume Management
+      </button>
+
+      <button 
+        class="module-btn" 
+        [class.active]="activeModule() === 'roadmap'"
+        (click)="setActiveModule('roadmap')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+        AI Roadmap
+      </button>
+
+      <button 
+        class="module-btn" 
+        [class.active]="activeModule() === 'interview'"
+        (click)="setActiveModule('interview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        Mock Interview
+      </button>
+
+      <button 
+        class="module-btn" 
+        [class.active]="activeModule() === 'profile'"
+        (click)="setActiveModule('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        Profile & Progress
+      </button>
+    </div>
+  </section>
+
+  <!-- Module Content -->
+  <section class="module-content">
+    
+    <!-- Placement Opportunities Module -->
+    <div class="opportunities-module" *ngIf="activeModule() === 'opportunities'">
+      <div class="module-header">
+        <h2 class="module-title">Placement Opportunities</h2>
+        <div class="header-actions">
+          <div class="filter-buttons">
+            <button 
+              class="filter-btn" 
+              [class.active]="opportunityFilter() === 'all'"
+              (click)="setOpportunityFilter('all')">
+              All ({{ getOpportunityCountByFilter('all') }})
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="opportunityFilter() === 'eligible'"
+              (click)="setOpportunityFilter('eligible')">
+              Eligible ({{ getOpportunityCountByFilter('eligible') }})
+            </button>
+            <button 
+              class="filter-btn" 
+              [class.active]="opportunityFilter() === 'applied'"
+              (click)="setOpportunityFilter('applied')">
+              Applied ({{ getOpportunityCountByFilter('applied') }})
+            </button>
+          </div>
+          <button class="action-btn" (click)="navigateToOpportunities()">
+            <svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+            </svg>
+            View All Opportunities
+          </button>
+        </div>
+      </div>
+
+      <div class="opportunities-loading" *ngIf="isLoadingOpportunities()">
+        <div class="loading-spinner"></div>
+        <span>Loading opportunities...</span>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoadingOpportunities() && getFilteredOpportunities().length === 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+        </svg>
+        <h3 *ngIf="opportunityFilter() === 'all'">No Opportunities Available</h3>
+        <h3 *ngIf="opportunityFilter() === 'eligible'">No Eligible Opportunities</h3>
+        <h3 *ngIf="opportunityFilter() === 'applied'">No Applied Opportunities</h3>
+        <p *ngIf="opportunityFilter() === 'all'">Check back later for new placement opportunities.</p>
+        <p *ngIf="opportunityFilter() === 'eligible'">You are not currently eligible for any opportunities. Complete your profile to become eligible.</p>
+        <p *ngIf="opportunityFilter() === 'applied'">You haven't applied to any opportunities yet. Browse eligible opportunities to start applying.</p>
+        <button class="outline-btn" (click)="setOpportunityFilter('eligible')" *ngIf="opportunityFilter() === 'applied' && getOpportunityCountByFilter('eligible') > 0">
+          View Eligible Opportunities
+        </button>
+      </div>
+
+      <div class="opportunities-grid" *ngIf="!isLoadingOpportunities() && getFilteredOpportunities().length > 0">
+        <div class="opportunity-card" *ngFor="let opportunity of getFilteredOpportunities()" 
+             [class.deadline-near]="isDeadlineNear(opportunity.deadline)">
+          <div class="card-header">
+            <div class="company-info">
+              <h3 class="company-name">{{ opportunity.company_name }}</h3>
+              <span class="job-title">{{ opportunity.title }}</span>
+            </div>
+            <div class="eligibility-badge" [class]="getEligibilityBadgeClass(opportunity.eligibility_status)">
+              {{ opportunity.eligibility_status | titlecase }}
+            </div>
+          </div>
+
+          <div class="card-content">
+            <div class="job-details">
+              <div class="detail-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>{{ opportunity.location }}</span>
+              </div>
+              
+              <div class="detail-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="1" x2="12" y2="23"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                <span>{{ opportunity.job_type === 'internship' ? '₹' + opportunity.ctc_stipend + '/month' : '₹' + opportunity.ctc_stipend + ' LPA' }}</span>
+              </div>
+
+              <div class="detail-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12,6 12,12 16,14"/>
+                </svg>
+                <span class="deadline" [class.urgent]="isDeadlineNear(opportunity.deadline)">
+                  {{ formatDate(opportunity.deadline) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="requirements">
+              <div class="requirement-item">
+                <strong>CGPA:</strong> {{ opportunity.minimum_cgpa }}+
+              </div>
+              <div class="requirement-item">
+                <strong>Year:</strong> {{ opportunity.passing_year }}
+              </div>
+              <div class="requirement-item" *ngIf="opportunity.required_skills.length > 0">
+                <strong>Skills: </strong> 
+                <span class="skills-list">{{ opportunity.required_skills.slice(0, 3).join(', ') }}</span>
+                <span *ngIf="opportunity.required_skills.length > 3">+{{ opportunity.required_skills.length - 3 }} more</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="outline-btn" (click)="navigateToOpportunityDetails(opportunity.id)">
+              View Details
+            </button>
+            <button class="action-btn" 
+                    *ngIf="opportunity.eligibility_status === 'eligible'"
+                    (click)="applyToOpportunity(opportunity)"
+                    [disabled]="isApplying()">
+              <div class="loading-spinner" *ngIf="isApplying()"></div>
+              <svg *ngIf="!isApplying()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14,2 14,8 20,8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              {{ isApplying() ? 'Applying...' : 'Apply Now' }}
+            </button>
+            <button class="applied-btn" 
+                    *ngIf="opportunity.eligibility_status === 'applied'"
+                    disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22,4 12,14.01 9,11.01"/>
+              </svg>
+              Applied
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resume Management Module -->
+    <div class="resume-module" *ngIf="activeModule() === 'resume'">
+      <div class="module-header">
+        <h2 class="module-title">Resume Management</h2>
+        <button class="action-btn" (click)="navigateToResume()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7,10 12,15 17,10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Upload Resume
+        </button>
+      </div>
+
+      <div class="resume-content">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div class="feature-content">
+            <h3>AI-Powered Resume Parsing</h3>
+            <p>Upload your resume and let our AI extract and structure your information automatically. Review and edit the extracted data to ensure accuracy.</p>
+            <ul>
+              <li>Automatic text extraction from PDF/DOC files</li>
+              <li>AI-powered data structuring using Groq</li>
+              <li>Editable extracted information</li>
+              <li>Version control and updates</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Roadmap Module -->
+    <div class="roadmap-module" *ngIf="activeModule() === 'roadmap'">
+      <div class="module-header">
+        <h2 class="module-title">AI Career Roadmap</h2>
+        <button class="action-btn" (click)="navigateToRoadmap()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          Generate Roadmap
+        </button>
+      </div>
+
+      <div class="roadmap-content">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <div class="feature-content">
+            <h3>Personalized Learning Path</h3>
+            <p>Get AI-generated roadmaps tailored to your career goals using DeepSeek R1 through OpenRouter.</p>
+            <ul>
+              <li>Target skill-based roadmaps</li>
+              <li>Company-specific preparation</li>
+              <li>Weekly and monthly planning</li>
+              <li>Practice suggestions and resources</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mock Interview Module -->
+    <div class="interview-module" *ngIf="activeModule() === 'interview'">
+      <div class="module-header">
+        <h2 class="module-title">AI Mock Interview</h2>
+        <button class="action-btn" (click)="navigateToInterview()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+          Start Interview
+        </button>
+      </div>
+
+      <div class="interview-content">
+        <div class="interview-types">
+          <div class="interview-type-card">
+            <h4>HR Interview</h4>
+            <p>Practice behavioral and soft skill questions</p>
+          </div>
+          <div class="interview-type-card">
+            <h4>Technical Interview</h4>
+            <p>Role-specific technical questions and scenarios</p>
+          </div>
+          <div class="interview-type-card">
+            <h4>DSA Interview</h4>
+            <p>Data structures and algorithms problem solving</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile & Progress Module -->
+    <div class="profile-module" *ngIf="activeModule() === 'profile'">
+      <div class="module-header">
+        <h2 class="module-title">Profile & Progress</h2>
+        <button class="action-btn" (click)="navigateToProfile()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          Edit Profile
+        </button>
+      </div>
+
+      <div class="profile-content">
+        <div class="progress-cards">
+          <div class="progress-card">
+            <h4>Mock Interviews</h4>
+            <div class="progress-value">{{ dashboardStats()?.interviews_taken || 0 }}</div>
+            <p>Interviews Completed</p>
+          </div>
+          <div class="progress-card">
+            <h4>Roadmaps Generated</h4>
+            <div class="progress-value">{{ dashboardStats()?.roadmaps_generated || 0 }}</div>
+            <p>Learning Paths Created</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div>

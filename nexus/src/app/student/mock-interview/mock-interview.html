@@ -1,0 +1,502 @@
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <button class="back-btn" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+    
+    <div class="navbar-center">
+      <h1 class="page-title">AI Mock Interview</h1>
+    </div>
+    
+    <div class="navbar-right">
+      <button class="btn btn-outline" (click)="resetInterview()" *ngIf="activeTab() === 'interview' && currentInterview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23,4 23,10 17,10"/>
+          <path d="M20.49,15a9,9,0,1,1-2.12-9.36L23,10"/>
+        </svg>
+        New Interview
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="interview-container">
+  
+  <!-- Success Message -->
+  <div class="success-alert" *ngIf="successMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22,4 12,14.01 9,11.01"/>
+    </svg>
+    {{ successMessage() }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <button class="tab-btn" 
+            [class.active]="activeTab() === 'setup'"
+            (click)="setActiveTab('setup')"
+            [disabled]="activeTab() === 'interview' && currentInterview()?.status === 'in_progress'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4,15a1.65,1.65,0,0,0,.33,1.82l.06.06a2,2,0,0,1,0,2.83,2,2,0,0,1-2.83,0l-.06-.06a1.65,1.65,0,0,0-1.82-.33,1.65,1.65,0,0,0-1,1.51V21a2,2,0,0,1-2,2,2,2,0,0,1-2-2v-.09A1.65,1.65,0,0,0,9,19.4a1.65,1.65,0,0,0-1.82.33l-.06.06a2,2,0,0,1-2.83,0,2,2,0,0,1,0-2.83l.06-.06a1.65,1.65,0,0,0,.33-1.82,1.65,1.65,0,0,0-1.51-1H3a2,2,0,0,1-2-2,2,2,0,0,1,2-2h.09A1.65,1.65,0,0,0,4.6,9a1.65,1.65,0,0,0-.33-1.82L4.21,7.11a2,2,0,0,1,0-2.83,2,2,0,0,1,2.83,0L7.11,4.34A1.65,1.65,0,0,0,9,4.6a1.65,1.65,0,0,0,1-1.51V3a2,2,0,0,1,2-2,2,2,0,0,1,2,2v.09a1.65,1.65,0,0,0,1,1.51,1.65,1.65,0,0,0,1.82-.33l.06-.06a2,2,0,0,1,2.83,0,2,2,0,0,1,0,2.83l-.06.06a1.65,1.65,0,0,0-.33,1.82V9a1.65,1.65,0,0,0,1.51,1H21a2,2,0,0,1,2,2,2,2,0,0,1-2,2h-.09a1.65,1.65,0,0,0-1.51,1Z"/>
+      </svg>
+      Setup
+    </button>
+
+    <button class="tab-btn" 
+            [class.active]="activeTab() === 'interview'"
+            (click)="setActiveTab('interview')"
+            [disabled]="!currentInterview()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      Interview
+    </button>
+
+    <button class="tab-btn" 
+            [class.active]="activeTab() === 'history'"
+            (click)="setActiveTab('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12,6 12,12 16,14"/>
+      </svg>
+      History
+    </button>
+  </div>
+
+  <!-- Setup Tab -->
+  <div class="setup-section" *ngIf="activeTab() === 'setup'">
+    <div class="setup-header">
+      <div class="header-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+      <h2>Start Your AI Mock Interview</h2>
+      <p>Practice with AI-powered interviews tailored to your needs</p>
+    </div>
+
+    <form [formGroup]="setupForm" (ngSubmit)="startInterview()" class="setup-form">
+      
+      <!-- Interview Type Selection -->
+      <div class="form-section">
+        <h3>Interview Type</h3>
+        <div class="interview-types">
+          <label class="interview-type-card" [class.selected]="setupForm.get('interview_type')?.value === 'hr'">
+            <input type="radio" formControlName="interview_type" value="hr">
+            <div class="type-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div class="type-content">
+              <h4>HR Interview</h4>
+              <p>Behavioral questions, soft skills, and company culture fit</p>
+            </div>
+          </label>
+
+          <label class="interview-type-card" [class.selected]="setupForm.get('interview_type')?.value === 'technical'">
+            <input type="radio" formControlName="interview_type" value="technical">
+            <div class="type-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16,18 22,12 16,6"/>
+                <polyline points="8,6 2,12 8,18"/>
+              </svg>
+            </div>
+            <div class="type-content">
+              <h4>Technical Interview</h4>
+              <p>Role-specific technical questions and problem-solving</p>
+            </div>
+          </label>
+
+          <label class="interview-type-card" [class.selected]="setupForm.get('interview_type')?.value === 'dsa'">
+            <input type="radio" formControlName="interview_type" value="dsa">
+            <div class="type-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+            </div>
+            <div class="type-content">
+              <h4>DSA Interview</h4>
+              <p>Data structures, algorithms, and coding challenges</p>
+            </div>
+          </label>
+
+          <label class="interview-type-card" [class.selected]="setupForm.get('interview_type')?.value === 'role_based'">
+            <input type="radio" formControlName="interview_type" value="role_based">
+            <div class="type-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14,2 14,8 20,8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <div class="type-content">
+              <h4>Role-based Interview</h4>
+              <p>Questions specific to your target role and industry</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Difficulty Selection -->
+      <div class="form-section">
+        <h3>Difficulty Level</h3>
+        <div class="difficulty-options">
+          <label class="difficulty-option" [class.selected]="setupForm.get('difficulty')?.value === 'easy'">
+            <input type="radio" formControlName="difficulty" value="easy">
+            <div class="difficulty-indicator easy"></div>
+            <span>Easy</span>
+          </label>
+          
+          <label class="difficulty-option" [class.selected]="setupForm.get('difficulty')?.value === 'medium'">
+            <input type="radio" formControlName="difficulty" value="medium">
+            <div class="difficulty-indicator medium"></div>
+            <span>Medium</span>
+          </label>
+          
+          <label class="difficulty-option" [class.selected]="setupForm.get('difficulty')?.value === 'hard'">
+            <input type="radio" formControlName="difficulty" value="hard">
+            <div class="difficulty-indicator hard"></div>
+            <span>Hard</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Start Button -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn-action start-btn" [disabled]="isSettingUp() || setupForm.invalid">
+          <div class="loading-spinner" *ngIf="isSettingUp()"></div>
+          <svg *ngIf="!isSettingUp()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5,3 19,12 5,21 5,3"/>
+          </svg>
+          {{ isSettingUp() ? 'Starting Interview...' : 'Start Interview' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Interview Tab -->
+  <div class="interview-section" *ngIf="activeTab() === 'interview' && currentInterview()">
+    
+    <!-- Interview Progress -->
+    <div class="interview-progress">
+      <div class="progress-header">
+        <div class="interview-info">
+          <h3>{{ getInterviewTypeLabel(currentInterview()!.interview_type) }}</h3>
+          <span class="difficulty-badge" [class]="'difficulty-' + currentInterview()!.difficulty">
+            {{ getDifficultyLabel(currentInterview()!.difficulty) }}
+          </span>
+        </div>
+        <div class="progress-stats">
+          <span class="question-counter">
+            Question {{ currentQuestionIndex() + 1 }} of {{ currentInterview()!.questions.length }}
+          </span>
+          <div class="timer" *ngIf="currentInterview()!.status === 'in_progress'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12,6 12,12 16,14"/>
+            </svg>
+            {{ formatTime(timeElapsed()) }}
+          </div>
+        </div>
+      </div>
+      
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+      </div>
+    </div>
+
+    <!-- Current Question (In Progress) -->
+    <div class="question-section" *ngIf="currentInterview()!.status === 'in_progress'">
+      <div class="question-card">
+        <div class="question-header">
+          <div class="question-type" [class]="'type-' + getCurrentQuestion()?.type">
+            {{ getCurrentQuestion()?.type | titlecase }}
+          </div>
+          <div class="expected-duration" *ngIf="getCurrentQuestion()?.expected_duration">
+            Expected: {{ getCurrentQuestion()!.expected_duration }} min
+          </div>
+        </div>
+        
+        <div class="question-content">
+          <h4>{{ getCurrentQuestion()?.question }}</h4>
+          
+          <!-- Hints -->
+          <div class="hints" *ngIf="getCurrentQuestion()?.hints && getCurrentQuestion()!.hints!.length > 0">
+            <details>
+              <summary>Need a hint?</summary>
+              <ul>
+                <li *ngFor="let hint of getCurrentQuestion()!.hints">{{ hint }}</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Response Input -->
+      <div class="response-section">
+        <div class="response-header">
+          <h4>Your Response</h4>
+          <span class="response-counter">{{ currentResponse().length }} characters</span>
+        </div>
+        
+        <textarea 
+          class="response-input"
+          [(ngModel)]="currentResponse"
+          placeholder="Type your response here..."
+          rows="8"
+          [disabled]="isSubmittingResponse()">
+        </textarea>
+        
+        <div class="response-actions">
+          <button class="btn btn-outline" (click)="currentResponse.set('')" [disabled]="isSubmittingResponse()">
+            Clear
+          </button>
+          <button class="btn btn-action" (click)="submitResponse()" [disabled]="isSubmittingResponse() || !currentResponse().trim()">
+            <div class="loading-spinner" *ngIf="isSubmittingResponse()"></div>
+            <svg *ngIf="!isSubmittingResponse()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22,2 15,22 11,13 2,9 22,2"/>
+            </svg>
+            {{ isSubmittingResponse() ? 'Submitting...' : (currentQuestionIndex() === currentInterview()!.questions.length - 1 ? 'Complete Interview' : 'Next Question') }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interview Completed - Show Feedback -->
+    <div class="feedback-section" *ngIf="currentInterview()!.status === 'completed'">
+      <div class="feedback-header">
+        <div class="score-display">
+          <div class="overall-score" [class]="getScoreColor(currentInterview()!.score)">
+            <span class="score-value">{{ currentInterview()!.score }}</span>
+            <span class="score-label">Overall Score</span>
+          </div>
+        </div>
+        
+        <div class="completion-info">
+          <h3>Interview Completed!</h3>
+          <p>Completed on {{ formatDate(currentInterview()!.completed_at!) }}</p>
+        </div>
+      </div>
+
+      <!-- Category Scores -->
+      <div class="category-scores" *ngIf="currentInterview()!.feedback && currentInterview()!.feedback!.category_scores">
+        <h4>Performance Breakdown</h4>
+        <div class="scores-grid">
+          <div class="score-item">
+            <span class="score-label">Communication</span>
+            <div class="score-bar">
+              <div class="score-fill" [style.width.%]="currentInterview()!.feedback!.category_scores.communication"></div>
+            </div>
+            <span class="score-value">{{ currentInterview()!.feedback!.category_scores.communication }}%</span>
+          </div>
+          
+          <div class="score-item">
+            <span class="score-label">Technical Knowledge</span>
+            <div class="score-bar">
+              <div class="score-fill" [style.width.%]="currentInterview()!.feedback!.category_scores.technical_knowledge"></div>
+            </div>
+            <span class="score-value">{{ currentInterview()!.feedback!.category_scores.technical_knowledge }}%</span>
+          </div>
+          
+          <div class="score-item">
+            <span class="score-label">Problem Solving</span>
+            <div class="score-bar">
+              <div class="score-fill" [style.width.%]="currentInterview()!.feedback!.category_scores.problem_solving"></div>
+            </div>
+            <span class="score-value">{{ currentInterview()!.feedback!.category_scores.problem_solving }}%</span>
+          </div>
+          
+          <div class="score-item">
+            <span class="score-label">Confidence</span>
+            <div class="score-bar">
+              <div class="score-fill" [style.width.%]="currentInterview()!.feedback!.category_scores.confidence"></div>
+            </div>
+            <span class="score-value">{{ currentInterview()!.feedback!.category_scores.confidence }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strengths and Weaknesses -->
+      <div class="feedback-details">
+        <div class="strengths" *ngIf="currentInterview()!.feedback && currentInterview()!.feedback!.strengths && currentInterview()!.feedback!.strengths.length > 0">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22,4 12,14.01 9,11.01"/>
+            </svg>
+            Strengths
+          </h4>
+          <ul>
+            <li *ngFor="let strength of currentInterview()!.feedback!.strengths">{{ strength }}</li>
+          </ul>
+        </div>
+
+        <div class="weaknesses" *ngIf="currentInterview()!.feedback && currentInterview()!.feedback!.weaknesses && currentInterview()!.feedback!.weaknesses.length > 0">
+          <h4>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="15" y1="9" x2="9" y2="15"/>
+              <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+            Areas for Improvement
+          </h4>
+          <ul>
+            <li *ngFor="let weakness of currentInterview()!.feedback!.weaknesses">{{ weakness }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Improvement Suggestions -->
+      <div class="suggestions" *ngIf="currentInterview()!.feedback && currentInterview()!.feedback!.improvement_suggestions && currentInterview()!.feedback!.improvement_suggestions.length > 0">
+        <h4>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+          Improvement Suggestions
+        </h4>
+        <ul>
+          <li *ngFor="let suggestion of currentInterview()!.feedback!.improvement_suggestions">{{ suggestion }}</li>
+        </ul>
+      </div>
+
+      <!-- Detailed Feedback -->
+      <div class="detailed-feedback" *ngIf="currentInterview()!.feedback && currentInterview()!.feedback!.detailed_feedback">
+        <h4>Detailed Feedback</h4>
+        <p>{{ currentInterview()!.feedback!.detailed_feedback }}</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="feedback-actions">
+        <button class="btn btn-outline" (click)="retakeInterview(currentInterview()!)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23,4 23,10 17,10"/>
+            <path d="M20.49,15a9,9,0,1,1-2.12-9.36L23,10"/>
+          </svg>
+          Retake Interview
+        </button>
+        <button class="btn btn-action" (click)="resetInterview()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New Interview
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- History Tab -->
+  <div class="history-section" *ngIf="activeTab() === 'history'">
+    <div class="history-header">
+      <h2>Interview History</h2>
+      <p>Track your progress and review past interviews</p>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" *ngIf="isLoadingHistory()">
+      <div class="loading-spinner"></div>
+      <span>Loading interview history...</span>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoadingHistory() && interviewHistory().length === 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      <h3>No Interviews Yet</h3>
+      <p>Start your first mock interview to see your history here.</p>
+      <button class="btn btn-action" (click)="setActiveTab('setup')">
+        Start Interview
+      </button>
+    </div>
+
+    <!-- Interview History List -->
+    <div class="history-list" *ngIf="!isLoadingHistory() && interviewHistory().length > 0">
+      <div class="interview-card" *ngFor="let interview of interviewHistory()" (click)="viewInterviewDetails(interview)">
+        <div class="interview-header">
+          <div class="interview-info">
+            <h4>{{ getInterviewTypeLabel(interview.interview_type) }}</h4>
+            <div class="interview-meta">
+              <span class="difficulty-badge" [class]="'difficulty-' + interview.difficulty">
+                {{ getDifficultyLabel(interview.difficulty) }}
+              </span>
+              <span class="date">{{ formatDate(interview.started_at) }}</span>
+            </div>
+          </div>
+          
+          <div class="interview-score" *ngIf="interview.status === 'completed'">
+            <div class="score-circle" [class]="getScoreColor(interview.score)">
+              {{ interview.score }}
+            </div>
+          </div>
+          
+          <div class="interview-status" *ngIf="interview.status !== 'completed'">
+            <span class="status-badge" [class]="'status-' + interview.status">
+              {{ interview.status | titlecase }}
+            </span>
+          </div>
+        </div>
+
+        <div class="interview-stats" *ngIf="interview.status === 'completed'">
+          <div class="stat-item">
+            <span class="stat-label">Duration</span>
+            <span class="stat-value">{{ interview.duration_minutes }} min</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Questions</span>
+            <span class="stat-value">{{ interview.questions.length }}</span>
+          </div>
+          <div class="stat-item" *ngIf="interview.feedback && interview.feedback.category_scores">
+            <span class="stat-label">Avg Score</span>
+            <span class="stat-value">
+              {{ ((interview.feedback.category_scores.communication + 
+                   interview.feedback.category_scores.technical_knowledge + 
+                   interview.feedback.category_scores.problem_solving + 
+                   interview.feedback.category_scores.confidence) / 4) | number:'1.0-0' }}%
+            </span>
+          </div>
+        </div>
+
+        <div class="interview-actions">
+          <button class="btn btn-outline" (click)="viewInterviewDetails(interview); $event.stopPropagation()">
+            View Details
+          </button>
+          <button class="btn btn-action" 
+                  *ngIf="interview.status === 'completed'"
+                  (click)="retakeInterview(interview); $event.stopPropagation()">
+            Retake
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

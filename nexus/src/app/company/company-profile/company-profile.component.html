@@ -1,0 +1,316 @@
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <button class="back-btn" (click)="onCancel()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+    
+    <div class="navbar-center">
+      <h1 class="page-title">Company Profile</h1>
+    </div>
+    
+    <div class="navbar-right">
+      <!-- Empty for balance -->
+    </div>
+  </div>
+</nav>
+
+<!-- Main Profile Container -->
+<div class="profile-container">
+  
+  <!-- Success Message -->
+  <div class="success-alert" *ngIf="successMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22,4 12,14.01 9,11.01"/>
+    </svg>
+    {{ successMessage() }}
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading()">
+    <div class="loading-spinner"></div>
+    <span>Loading profile...</span>
+  </div>
+
+  <!-- Profile Form -->
+  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="profile-form" *ngIf="!isLoading()">
+    
+    <!-- Company Logo Section -->
+    <div class="form-section">
+      <h2 class="section-title">Company Logo</h2>
+      
+      <div class="logo-upload-section">
+        <div class="current-logo">
+          <div class="logo-placeholder">
+            {{ profileForm.get('company_name')?.value?.charAt(0)?.toUpperCase() || 'C' }}
+          </div>
+        </div>
+        
+        <div class="logo-upload-controls">
+          <input 
+            type="file" 
+            id="logo-upload" 
+            accept="image/*" 
+            (change)="onLogoUpload($event)"
+            style="display: none;">
+          <label for="logo-upload" class="btn btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17,8 12,3 7,8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            Upload Logo
+          </label>
+          <div class="upload-help">
+            Recommended: 200x200px, PNG or JPG
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Basic Information Section -->
+    <div class="form-section">
+      <h2 class="section-title">Basic Information</h2>
+      
+      <div class="form-grid">
+        <!-- Company Name -->
+        <div class="form-group">
+          <label for="company_name">Company Name *</label>
+          <input 
+            type="text" 
+            id="company_name" 
+            formControlName="company_name" 
+            placeholder="e.g. Tech Solutions Pvt Ltd"
+            [class.error]="getFieldError('company_name')">
+          <div class="error-message" *ngIf="getFieldError('company_name')">
+            {{ getFieldError('company_name') }}
+          </div>
+        </div>
+
+        <!-- Industry -->
+        <div class="form-group">
+          <label for="industry">Industry *</label>
+          <select id="industry" formControlName="industry" [class.error]="getFieldError('industry')">
+            <option value="">Select Industry</option>
+            <option value="Information Technology">Information Technology</option>
+            <option value="Software Development">Software Development</option>
+            <option value="Consulting">Consulting</option>
+            <option value="Finance">Finance</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Retail">Retail</option>
+            <option value="Education">Education</option>
+            <option value="Telecommunications">Telecommunications</option>
+            <option value="Automotive">Automotive</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="error-message" *ngIf="getFieldError('industry')">
+            {{ getFieldError('industry') }}
+          </div>
+        </div>
+
+        <!-- Established Year -->
+        <div class="form-group">
+          <label for="established_year">Established Year</label>
+          <input 
+            type="number" 
+            id="established_year" 
+            formControlName="established_year" 
+            placeholder="e.g. 2010"
+            min="1800"
+            [max]="currentYear"
+            [class.error]="getFieldError('established_year')">
+          <div class="error-message" *ngIf="getFieldError('established_year')">
+            {{ getFieldError('established_year') }}
+          </div>
+        </div>
+
+        <!-- Employee Count -->
+        <div class="form-group">
+          <label for="employee_count">Employee Count</label>
+          <select id="employee_count" formControlName="employee_count">
+            <option value="">Select Size</option>
+            <option value="1-10">1-10 employees</option>
+            <option value="11-50">11-50 employees</option>
+            <option value="51-200">51-200 employees</option>
+            <option value="201-500">201-500 employees</option>
+            <option value="501-1000">501-1000 employees</option>
+            <option value="1000+">1000+ employees</option>
+          </select>
+        </div>
+
+        <!-- Website -->
+        <div class="form-group">
+          <label for="website">Website</label>
+          <input 
+            type="url" 
+            id="website" 
+            formControlName="website" 
+            placeholder="https://www.company.com"
+            [class.error]="getFieldError('website')">
+          <div class="error-message" *ngIf="getFieldError('website')">
+            {{ getFieldError('website') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Company Description -->
+      <div class="form-group full-width">
+        <label for="description">Company Description *</label>
+        <textarea 
+          id="description" 
+          formControlName="description" 
+          rows="6"
+          placeholder="Describe your company, its mission, values, and what makes it unique..."
+          [class.error]="getFieldError('description')"></textarea>
+        <div class="error-message" *ngIf="getFieldError('description')">
+          {{ getFieldError('description') }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Information Section -->
+    <div class="form-section">
+      <h2 class="section-title">Contact Information</h2>
+      
+      <div class="form-grid">
+        <!-- Contact Person Name -->
+        <div class="form-group">
+          <label for="contact_person_name">Contact Person Name *</label>
+          <input 
+            type="text" 
+            id="contact_person_name" 
+            formControlName="contact_person_name" 
+            placeholder="e.g. John Smith"
+            [class.error]="getFieldError('contact_person_name')">
+          <div class="error-message" *ngIf="getFieldError('contact_person_name')">
+            {{ getFieldError('contact_person_name') }}
+          </div>
+        </div>
+
+        <!-- Contact Email -->
+        <div class="form-group">
+          <label for="contact_email">Contact Email *</label>
+          <input 
+            type="email" 
+            id="contact_email" 
+            formControlName="contact_email" 
+            placeholder="hr@company.com"
+            [class.error]="getFieldError('contact_email')">
+          <div class="error-message" *ngIf="getFieldError('contact_email')">
+            {{ getFieldError('contact_email') }}
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group">
+          <label for="phone">Phone Number *</label>
+          <input 
+            type="tel" 
+            id="phone" 
+            formControlName="phone" 
+            placeholder="9876543210"
+            maxlength="10"
+            [class.error]="getFieldError('phone')">
+          <div class="error-message" *ngIf="getFieldError('phone')">
+            {{ getFieldError('phone') }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address Information Section -->
+    <div class="form-section">
+      <h2 class="section-title">Address Information</h2>
+      
+      <div class="form-grid">
+        <!-- Address -->
+        <div class="form-group full-width">
+          <label for="address">Address *</label>
+          <textarea 
+            id="address" 
+            formControlName="address" 
+            rows="3"
+            placeholder="Enter complete address..."
+            [class.error]="getFieldError('address')"></textarea>
+          <div class="error-message" *ngIf="getFieldError('address')">
+            {{ getFieldError('address') }}
+          </div>
+        </div>
+
+        <!-- City -->
+        <div class="form-group">
+          <label for="city">City *</label>
+          <input 
+            type="text" 
+            id="city" 
+            formControlName="city" 
+            placeholder="e.g. Mumbai"
+            [class.error]="getFieldError('city')">
+          <div class="error-message" *ngIf="getFieldError('city')">
+            {{ getFieldError('city') }}
+          </div>
+        </div>
+
+        <!-- State -->
+        <div class="form-group">
+          <label for="state">State *</label>
+          <input 
+            type="text" 
+            id="state" 
+            formControlName="state" 
+            placeholder="e.g. Maharashtra"
+            [class.error]="getFieldError('state')">
+          <div class="error-message" *ngIf="getFieldError('state')">
+            {{ getFieldError('state') }}
+          </div>
+        </div>
+
+        <!-- Pincode -->
+        <div class="form-group">
+          <label for="pincode">Pincode *</label>
+          <input 
+            type="text" 
+            id="pincode" 
+            formControlName="pincode" 
+            placeholder="400001"
+            maxlength="6"
+            [class.error]="getFieldError('pincode')">
+          <div class="error-message" *ngIf="getFieldError('pincode')">
+            {{ getFieldError('pincode') }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-outline" (click)="onCancel()" [disabled]="isSubmitting()">
+        Cancel
+      </button>
+      
+      <button type="submit" class="btn btn-action" [disabled]="isSubmitting()">
+        <div class="loading-spinner" *ngIf="isSubmitting()"></div>
+        Update Profile
+      </button>
+    </div>
+
+  </form>
+</div>

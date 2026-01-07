@@ -1,0 +1,710 @@
+<div class="tnp-auth-container">
+  <!-- Animated Background -->
+  <div class="animated-bg">
+    <div class="floating-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+      <div class="shape shape-4"></div>
+      <div class="shape shape-5"></div>
+    </div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Split Screen Container -->
+  <div class="split-container" [class.signup-mode]="!isLoginMode()">
+    
+    <!-- Image Panel -->
+    <div class="image-panel" [class.slide-right]="!isLoginMode()">
+      <div class="image-content">
+        <div class="illustration-wrapper">
+          <!-- Login Illustration -->
+          <div class="illustration login-illustration" [class.active]="isLoginMode()">
+            <div class="illustration-bg">
+              <svg class="main-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+            <h2 class="illustration-title">Welcome Back!</h2>
+            <p class="illustration-text">Access your T&P dashboard and manage placement activities with administrative privileges.</p>
+            <div class="feature-list">
+              <div class="feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                <span>Manage Placement Drives</span>
+              </div>
+              <div class="feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                <span>Coordinate with Companies</span>
+              </div>
+              <div class="feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                <span>Monitor Student Progress</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signup Illustration -->
+          <div class="illustration signup-illustration" [class.active]="!isLoginMode()">
+            <div class="illustration-bg">
+              <svg class="main-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M12.5 11a4 4 0 100-8 4 4 0 000 8zM16 11l2 2 4-4"/>
+                <path d="M22 4L12 14.01l-3-3"/>
+              </svg>
+            </div>
+            <h2 class="illustration-title">Join T&P Team!</h2>
+            <p class="illustration-text">Get authorized access to the placement portal and help students achieve their career goals.</p>
+            <div class="feature-list">
+              <div class="feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                <span>Administrative Access</span>
+              </div>
+              <div class="feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                <span>Secure Authorization</span>
+              </div>
+              <div class="feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="20,6 9,17 4,12"/>
+                </svg>
+                <span>Full Portal Control</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="form-panel" [class.slide-left]="!isLoginMode()">
+      <div class="form-content">
+        
+        <!-- Auth Card -->
+        <div class="auth-card">
+          
+          <!-- Header -->
+          <div class="auth-header text-center mb-2">
+            <div class="logo-container">
+              <div class="logo-circle">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+              </div>
+            </div>
+            <h1 class="auth-title">
+              <span class="title-text">{{ isLoginMode() ? 'Welcome Back' : 'Join T&P Team' }}</span>
+              <div class="title-underline"></div>
+            </h1>
+            <p class="auth-subtitle">
+              {{ isLoginMode() ? 'Login to T&P Dashboard' : 'Get authorized access to placement portal' }}
+            </p>
+          </div>
+
+          <!-- Enhanced Mode Toggle -->
+          <div class="mode-toggle mb-4">
+            <div class="toggle-container">
+              <div class="toggle-slider" [class.signup-mode]="!isLoginMode()"></div>
+              <button 
+                type="button" 
+                class="toggle-btn login-btn" 
+                [class.active]="isLoginMode()"
+                (click)="isLoginMode() || toggleMode()">
+                <span class="btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3"/>
+                  </svg>
+                </span>
+                Login
+              </button>
+              <button 
+                type="button" 
+                class="toggle-btn signup-btn" 
+                [class.active]="!isLoginMode()"
+                (click)="!isLoginMode() || toggleMode()">
+                <span class="btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M12.5 11a4 4 0 100-8 4 4 0 000 8zM16 11l2 2 4-4"/>
+                  </svg>
+                </span>
+                Sign Up
+              </button>
+            </div>
+          </div>
+
+          <!-- Enhanced Alert Messages -->
+          <div class="message-container mb-3" *ngIf="errorMessage() || successMessage()">
+            <div class="alert alert-error" *ngIf="errorMessage()">
+              <div class="alert-content">
+                <div class="alert-icon-wrapper">
+                  <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                </div>
+                <span class="alert-text">{{ errorMessage() }}</span>
+              </div>
+            </div>
+            <div class="alert alert-success" *ngIf="successMessage()">
+              <div class="alert-content">
+                <div class="alert-icon-wrapper">
+                  <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22,4 12,14.01 9,11.01"/>
+                  </svg>
+                </div>
+                <span class="alert-text">{{ successMessage() }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Login Form -->
+          <div class="form-container" *ngIf="isLoginMode()">
+            <form [formGroup]="loginForm" (ngSubmit)="onLogin()" class="auth-form">
+              
+              <!-- Official Email Field -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                      <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="email" 
+                    id="loginEmail"
+                    class="form-control"
+                    [class.error]="getFieldError(loginForm, 'email')"
+                    [class.filled]="loginForm.get('email')?.value"
+                    formControlName="email"
+                    placeholder=" "
+                    autocomplete="email">
+                  <label for="loginEmail" class="floating-label">Official Email ID</label>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(loginForm, 'email')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(loginForm, 'email') }}
+                </div>
+              </div>
+
+              <!-- Employee ID Field -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14,2 14,8 20,8"/>
+                      <line x1="16" y1="13" x2="8" y2="13"/>
+                      <line x1="16" y1="17" x2="8" y2="17"/>
+                      <polyline points="10,9 9,9 8,9"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="loginEmployeeId"
+                    class="form-control"
+                    [class.error]="getFieldError(loginForm, 'employeeId')"
+                    [class.filled]="loginForm.get('employeeId')?.value"
+                    formControlName="employeeId"
+                    placeholder=" "
+                    autocomplete="username">
+                  <label for="loginEmployeeId" class="floating-label">Employee ID / Staff ID</label>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(loginForm, 'employeeId')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(loginForm, 'employeeId') }}
+                </div>
+              </div>
+
+              <!-- Password Field -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <circle cx="12" cy="16" r="1"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                  <input 
+                    [type]="showPassword() ? 'text' : 'password'"
+                    id="loginPassword"
+                    class="form-control"
+                    [class.error]="getFieldError(loginForm, 'password')"
+                    [class.filled]="loginForm.get('password')?.value"
+                    formControlName="password"
+                    placeholder=" "
+                    autocomplete="current-password">
+                  <label for="loginPassword" class="floating-label">Password</label>
+                  <button 
+                    type="button" 
+                    class="password-toggle"
+                    (click)="togglePasswordVisibility()">
+                    <svg *ngIf="!showPassword()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg *ngIf="showPassword()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(loginForm, 'password')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(loginForm, 'password') }}
+                </div>
+              </div>
+
+              <!-- Remember Me -->
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="rememberMe" class="checkbox-input">
+                  <span class="checkbox-custom">
+                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <polyline points="20,6 9,17 4,12"/>
+                    </svg>
+                  </span>
+                  <span class="checkbox-text">Remember me for 30 days</span>
+                </label>
+              </div>
+
+              <!-- Enhanced Login Button -->
+              <button 
+                type="submit" 
+                class="btn btn-action"
+                [disabled]="isLoading()">
+                <span class="btn-content" *ngIf="!isLoading()">
+                  <span class="btn-text">Login to Dashboard</span>
+                  <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12,5 19,12 12,19"/>
+                  </svg>
+                </span>
+                <span class="loading-content" *ngIf="isLoading()">
+                  <div class="loading-spinner"></div>
+                  <span>Logging In...</span>
+                </span>
+              </button>
+
+              <!-- Forgot Password -->
+              <div class="text-center mt-4">
+                <button type="button" class="link-button" (click)="onForgotPassword()">
+                  <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"/>
+                  </svg>
+                  Forgot your password?
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- Signup Form -->
+          <div class="form-container" *ngIf="!isLoginMode()">
+            <form [formGroup]="signupForm" (ngSubmit)="onSignup()" class="auth-form">
+              
+              <!-- Full Name -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="signupFullName"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'fullName')"
+                    [class.filled]="signupForm.get('fullName')?.value"
+                    formControlName="fullName"
+                    placeholder=" "
+                    autocomplete="name">
+                  <label for="signupFullName" class="floating-label">Full Name</label>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'fullName')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'fullName') }}
+                </div>
+              </div>
+
+              <!-- Official Email -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                      <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="email" 
+                    id="signupEmail"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'email')"
+                    [class.filled]="signupForm.get('email')?.value"
+                    formControlName="email"
+                    placeholder=" "
+                    autocomplete="email">
+                  <label for="signupEmail" class="floating-label">Official Email ID</label>
+                </div>
+                <div class="helper-text">Must be college-issued email (e.g., @college.edu)</div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'email')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'email') }}
+                </div>
+              </div>
+
+              <!-- Employee ID -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14,2 14,8 20,8"/>
+                      <line x1="16" y1="13" x2="8" y2="13"/>
+                      <line x1="16" y1="17" x2="8" y2="17"/>
+                      <polyline points="10,9 9,9 8,9"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="signupEmployeeId"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'employeeId')"
+                    [class.filled]="signupForm.get('employeeId')?.value"
+                    formControlName="employeeId"
+                    placeholder=" "
+                    autocomplete="username">
+                  <label for="signupEmployeeId" class="floating-label">Employee ID / Staff ID</label>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'employeeId')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'employeeId') }}
+                </div>
+              </div>
+
+              <!-- Department -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="department"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'department')"
+                    [class.filled]="signupForm.get('department')?.value"
+                    formControlName="department"
+                    placeholder=" ">
+                  <label for="department" class="floating-label">Department</label>
+                </div>
+                <div class="helper-text">e.g., Training & Placement Cell</div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'department')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'department') }}
+                </div>
+              </div>
+
+              <!-- Designation -->
+              <div class="form-group">
+                <div class="select-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                    </svg>
+                  </div>
+                  <select 
+                    id="designation"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'designation')"
+                    [class.filled]="signupForm.get('designation')?.value"
+                    formControlName="designation">
+                    <option value="" disabled selected></option>
+                    <option *ngFor="let designation of designations" [value]="designation">{{ designation }}</option>
+                  </select>
+                  <label for="designation" class="floating-label">Designation</label>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'designation')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'designation') }}
+                </div>
+              </div>
+
+              <!-- Access Code -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <circle cx="12" cy="16" r="1"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="password" 
+                    id="accessCode"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'accessCode')"
+                    [class.filled]="signupForm.get('accessCode')?.value"
+                    formControlName="accessCode"
+                    placeholder=" ">
+                  <label for="accessCode" class="floating-label">Access Code</label>
+                </div>
+                <div class="helper-text">Provided by system administrator</div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'accessCode')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'accessCode') }}
+                </div>
+              </div>
+
+              <!-- Phone -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="tel" 
+                    id="phone"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'phone')"
+                    [class.filled]="signupForm.get('phone')?.value"
+                    formControlName="phone"
+                    placeholder=" "
+                    autocomplete="tel">
+                  <label for="phone" class="floating-label">Phone Number <span class="optional">(Optional)</span></label>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'phone')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'phone') }}
+                </div>
+              </div>
+
+              <!-- Office Location -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                      <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                  </div>
+                  <input 
+                    type="text" 
+                    id="officeLocation"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'officeLocation')"
+                    [class.filled]="signupForm.get('officeLocation')?.value"
+                    formControlName="officeLocation"
+                    placeholder=" "
+                    autocomplete="address-line1">
+                  <label for="officeLocation" class="floating-label">Office Location <span class="optional">(Optional)</span></label>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'officeLocation')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'officeLocation') }}
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <circle cx="12" cy="16" r="1"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                  <input 
+                    [type]="showPassword() ? 'text' : 'password'"
+                    id="signupPassword"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'password')"
+                    [class.filled]="signupForm.get('password')?.value"
+                    formControlName="password"
+                    placeholder=" "
+                    autocomplete="new-password">
+                  <label for="signupPassword" class="floating-label">Create Password</label>
+                  <button 
+                    type="button" 
+                    class="password-toggle"
+                    (click)="togglePasswordVisibility()">
+                    <svg *ngIf="!showPassword()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg *ngIf="showPassword()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="helper-text">8-12 characters with uppercase, number, and special character</div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'password')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'password') }}
+                </div>
+              </div>
+
+              <!-- Confirm Password -->
+              <div class="form-group">
+                <div class="input-wrapper">
+                  <div class="input-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                      <circle cx="12" cy="16" r="1"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </div>
+                  <input 
+                    [type]="showConfirmPassword() ? 'text' : 'password'"
+                    id="confirmPassword"
+                    class="form-control"
+                    [class.error]="getFieldError(signupForm, 'confirmPassword')"
+                    [class.filled]="signupForm.get('confirmPassword')?.value"
+                    formControlName="confirmPassword"
+                    placeholder=" "
+                    autocomplete="new-password">
+                  <label for="confirmPassword" class="floating-label">Confirm Password</label>
+                  <button 
+                    type="button" 
+                    class="password-toggle"
+                    (click)="toggleConfirmPasswordVisibility()">
+                    <svg *ngIf="!showConfirmPassword()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg *ngIf="showConfirmPassword()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'confirmPassword')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  {{ getFieldError(signupForm, 'confirmPassword') }}
+                </div>
+              </div>
+
+              <!-- Terms & Authorization -->
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="agreeToTerms" class="checkbox-input">
+                  <span class="checkbox-custom">
+                    <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                      <polyline points="20,6 9,17 4,12"/>
+                    </svg>
+                  </span>
+                  <span class="checkbox-text">
+                    I am authorized by the institute and agree to the <a href="#" class="link">Terms & Conditions</a>
+                  </span>
+                </label>
+                <div class="field-error" *ngIf="getFieldError(signupForm, 'agreeToTerms')">
+                  <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  You must confirm authorization and agree to terms
+                </div>
+              </div>
+
+              <!-- Enhanced Signup Button -->
+              <button 
+                type="submit" 
+                class="btn btn-action"
+                [disabled]="isLoading()">
+                <span class="btn-content" *ngIf="!isLoading()">
+                  <span class="btn-text">Create Account</span>
+                  <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12,5 19,12 12,19"/>
+                  </svg>
+                </span>
+                <span class="loading-content" *ngIf="isLoading()">
+                  <div class="loading-spinner"></div>
+                  <span>Creating Account...</span>
+                </span>
+              </button>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

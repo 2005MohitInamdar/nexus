@@ -1,0 +1,475 @@
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <button class="back-btn" (click)="onBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" 
+             class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+             style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+    
+    <div class="navbar-center">
+      <h1 class="page-title">{{ jobTitle() || 'Job Applicants' }}</h1>
+    </div>
+    
+    <div class="navbar-right">
+      <!-- Empty for balance -->
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content Container -->
+<div class="applicants-container">
+  
+  <!-- Success Message -->
+  <div class="success-alert animate-slide-down" *ngIf="successMessage()">
+    <div class="alert-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+           style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22,4 12,14.01 9,11.01"/>
+      </svg>
+    </div>
+    <div class="alert-content">
+      <div class="alert-title">Success!</div>
+      <div class="alert-message">{{ successMessage() }}</div>
+    </div>
+    <button class="alert-close" (click)="successMessage.set('')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+           style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Error Message -->
+  <div class="error-alert animate-slide-down" *ngIf="errorMessage()">
+    <div class="alert-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+           style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+      </svg>
+    </div>
+    <div class="alert-content">
+      <div class="alert-title">Error!</div>
+      <div class="alert-message">{{ errorMessage() }}</div>
+    </div>
+    <button class="alert-close" (click)="errorMessage.set('')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+           style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Statistics Cards -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <!-- Total Applicants -->
+      <div class="stat-card">
+        <div class="stat-icon total">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+               style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ getTotalApplicants() }}</div>
+          <div class="stat-label">Total Applicants</div>
+        </div>
+      </div>
+
+      <!-- Pending Applications -->
+      <div class="stat-card">
+        <div class="stat-icon pending">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+               style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12,6 12,12 16,14"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ getPendingCount() }}</div>
+          <div class="stat-label">Pending Review</div>
+        </div>
+      </div>
+
+      <!-- Shortlisted -->
+      <div class="stat-card">
+        <div class="stat-icon shortlisted">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+               style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22,4 12,14.01 9,11.01"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ getShortlistedCount() }}</div>
+          <div class="stat-label">Shortlisted</div>
+        </div>
+      </div>
+
+      <!-- Rejected -->
+      <div class="stat-card">
+        <div class="stat-icon rejected">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+               style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ getRejectedCount() }}</div>
+          <div class="stat-label">Rejected</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Applicants Section -->
+  <section class="applicants-section">
+    <div class="section-header">
+      <h2 class="section-title">All Applicants</h2>
+      <div class="section-controls">
+        <div class="filter-tabs">
+          <button 
+            class="filter-tab" 
+            [class.active]="selectedFilter() === 'all'"
+            (click)="setFilter('all')">
+            All ({{ getTotalApplicants() }})
+          </button>
+          <button 
+            class="filter-tab" 
+            [class.active]="selectedFilter() === 'applied'"
+            (click)="setFilter('applied')">
+            Pending ({{ getPendingCount() }})
+          </button>
+          <button 
+            class="filter-tab" 
+            [class.active]="selectedFilter() === 'shortlisted'"
+            (click)="setFilter('shortlisted')">
+            Shortlisted ({{ getShortlistedCount() }})
+          </button>
+          <button 
+            class="filter-tab" 
+            [class.active]="selectedFilter() === 'rejected'"
+            (click)="setFilter('rejected')">
+            Rejected ({{ getRejectedCount() }})
+          </button>
+        </div>
+        <div class="view-toggle">
+          <button 
+            class="view-btn" 
+            [class.active]="viewMode() === 'table'"
+            (click)="setViewMode('table')"
+            title="Table View">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18"/>
+              <path d="M3 12h18"/>
+              <path d="M3 18h18"/>
+            </svg>
+          </button>
+          <button 
+            class="view-btn" 
+            [class.active]="viewMode() === 'cards'"
+            (click)="setViewMode('cards')"
+            title="Card View">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+
+        </div>
+        
+        <!-- ATS Processing Button -->
+        <div class="ats-controls" *ngIf="!isLoading() && applicants().length > 0">
+          <button 
+            class="action-btn ats-btn" 
+            (click)="startATSProcessing()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h4"/>
+              <path d="M9 7h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="M13 11h4"/>
+              <path d="M13 15h4"/>
+            </svg>
+            Run ATS Analysis
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="table-loading" *ngIf="isLoading()">
+      <div class="loading-spinner"></div>
+      <span>Loading applicants...</span>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading() && applicants().length === 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <h3>No Applications Yet</h3>
+      <p>No students have applied for this position yet.</p>
+    </div>
+
+    <!-- Applicants Table -->
+    <div class="table-container" *ngIf="!isLoading() && getFilteredApplicants().length > 0 && viewMode() === 'table'">
+      <table class="applicants-table">
+        <thead>
+          <tr>
+            <th>Student Details</th>
+            <th>Department</th>
+            <th>CGPA</th>
+            <th>Skills</th>
+            <th>Resume</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let applicant of getFilteredApplicants(); trackBy: trackByApplicantId" class="animate-fade-in">
+            <td>
+              <div class="student-info">
+                <div class="student-avatar">
+                  {{ applicant.full_name.charAt(0).toUpperCase() }}
+                </div>
+                <div class="student-details">
+                  <div class="student-name">{{ applicant.full_name }}</div>
+                  <div class="student-prn">PRN: {{ applicant.prn }}</div>
+                  <div class="student-email">{{ applicant.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="department-badge">{{ applicant.department }}</span>
+            </td>
+            <td>
+              <div class="cgpa-container">
+                <span class="cgpa-value" [class.high-cgpa]="applicant.cgpa >= 8.5">
+                  {{ formatCGPA(applicant.cgpa) }}
+                </span>
+                <div class="cgpa-bar">
+                  <div class="cgpa-fill" [style.width.%]="(applicant.cgpa / 10) * 100"></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="skills-list" *ngIf="applicant.skills && applicant.skills.length > 0">
+                <span class="skill-tag" *ngFor="let skill of applicant.skills.slice(0, 3)">
+                  {{ skill }}
+                </span>
+                <span class="more-skills" *ngIf="applicant.skills.length > 3">
+                  +{{ applicant.skills.length - 3 }} more
+                </span>
+              </div>
+              <span class="no-skills" *ngIf="!applicant.skills || applicant.skills.length === 0">
+                No skills listed
+              </span>
+            </td>
+            <td>
+              <button 
+                class="small-outline-btn" 
+                *ngIf="applicant.resume_url"
+                (click)="downloadResume(applicant.resume_url, applicant.full_name)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7,10 12,15 17,10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                Download
+              </button>
+              <span class="no-resume" *ngIf="!applicant.resume_url">
+                No resume
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [class]="getStatusBadgeClass(applicant.status)">
+                {{ applicant.status | titlecase }}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button 
+                  class="small-success-btn" 
+                  *ngIf="applicant.status === 'applied'"
+                  (click)="updateApplicantStatus(applicant.id, 'shortlisted')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22,4 12,14.01 9,11.01"/>
+                  </svg>
+                  Shortlist
+                </button>
+                
+                <button 
+                  class="small-danger-btn" 
+                  *ngIf="applicant.status === 'applied'"
+                  (click)="updateApplicantStatus(applicant.id, 'rejected')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                  </svg>
+                  Reject
+                </button>
+                
+                <button 
+                  class="small-outline-btn" 
+                  (click)="viewProfile(applicant.student_id)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  View Profile
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Card View -->
+    <div class="cards-container" *ngIf="!isLoading() && getFilteredApplicants().length > 0 && viewMode() === 'cards'">
+      <div class="applicant-card animate-fade-in" *ngFor="let applicant of getFilteredApplicants(); trackBy: trackByApplicantId">
+        <div class="card-header">
+          <div class="student-info">
+            <div class="student-avatar">
+              {{ applicant.full_name.charAt(0).toUpperCase() }}
+            </div>
+            <div class="student-details">
+              <div class="student-name">{{ applicant.full_name }}</div>
+              <div class="student-prn">PRN: {{ applicant.prn }}</div>
+              <div class="student-email">{{ applicant.email }}</div>
+            </div>
+          </div>
+          <span class="status-badge" [class]="getStatusBadgeClass(applicant.status)">
+            {{ applicant.status | titlecase }}
+          </span>
+        </div>
+        
+        <div class="card-body">
+          <div class="info-row">
+            <div class="info-item">
+              <label>Department</label>
+              <span class="department-badge">{{ applicant.department }}</span>
+            </div>
+            <div class="info-item">
+              <label>CGPA</label>
+              <div class="cgpa-container">
+                <span class="cgpa-value" [class.high-cgpa]="applicant.cgpa >= 8.5">
+                  {{ formatCGPA(applicant.cgpa) }}
+                </span>
+                <div class="cgpa-bar">
+                  <div class="cgpa-fill" [style.width.%]="(applicant.cgpa / 10) * 100"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="skills-section" *ngIf="applicant.skills && applicant.skills.length > 0">
+            <label>Skills</label>
+            <div class="skills-list">
+              <span class="skill-tag" *ngFor="let skill of applicant.skills">
+                {{ skill }}
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card-footer">
+          <button 
+            class="small-outline-btn" 
+            *ngIf="applicant.resume_url"
+            (click)="downloadResume(applicant.resume_url, applicant.full_name)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7,10 12,15 17,10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Resume
+          </button>
+          
+          <div class="action-buttons">
+            <button 
+              class="small-success-btn" 
+              *ngIf="applicant.status === 'applied'"
+              (click)="updateApplicantStatus(applicant.id, 'shortlisted')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22,4 12,14.01 9,11.01"/>
+              </svg>
+              Shortlist
+            </button>
+            
+            <button 
+              class="small-danger-btn" 
+              *ngIf="applicant.status === 'applied'"
+              (click)="updateApplicantStatus(applicant.id, 'rejected')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="15" y1="9" x2="9" y2="15"/>
+                <line x1="9" y1="9" x2="15" y2="15"/>
+              </svg>
+              Reject
+            </button>
+            
+            <button 
+              class="small-action-btn" 
+              (click)="viewProfile(applicant.student_id)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              View Profile
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading() && getFilteredApplicants().length === 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           class="!w-[48px] !h-[48px] !min-w-[48px] !min-h-[48px] !max-w-[48px] !max-h-[48px] !flex-shrink-0"
+           style="width: 48px !important; height: 48px !important; min-width: 48px !important; min-height: 48px !important; max-width: 48px !important; max-height: 48px !important;">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <h3>{{ getEmptyStateTitle() }}</h3>
+      <p>{{ getEmptyStateMessage() }}</p>
+    </div>
+
+  </section>
+
+</div>

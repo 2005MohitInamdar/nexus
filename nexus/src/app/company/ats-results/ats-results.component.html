@@ -1,0 +1,292 @@
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <button class="back-btn" (click)="onBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+    
+    <div class="navbar-center">
+      <div class="page-info">
+        <h1 class="page-title">ATS Analysis Results</h1>
+        <p class="page-subtitle" *ngIf="jobTitle()">{{ jobTitle() }} - {{ companyName() }}</p>
+      </div>
+    </div>
+    
+    <div class="navbar-right">
+      <button class="btn btn-outline" (click)="printResults()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6,9 6,2 18,2 18,9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Print
+      </button>
+      <button class="btn btn-action" (click)="exportResults()" [disabled]="isExporting()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="!isExporting()">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7,10 12,15 17,10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="isExporting()" class="animate-spin">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 6v6l4 2"/>
+        </svg>
+        {{ isExporting() ? 'Exporting...' : 'Export to Excel' }}
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content Container -->
+<div class="ats-results-container">
+  
+  <!-- Error Message -->
+  <div class="error-alert animate-slide-down" *ngIf="errorMessage()">
+    <div class="alert-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+      </svg>
+    </div>
+    <div class="alert-content">
+      <div class="alert-title">Error!</div>
+      <div class="alert-message">{{ errorMessage() }}</div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="isLoading()">
+    <div class="loading-spinner"></div>
+    <h3>Loading ATS Results</h3>
+    <p>Please wait while we fetch the analysis results...</p>
+  </div>
+
+  <!-- ATS Results Content -->
+  <div class="results-content" *ngIf="!isLoading() && atsSummary()">
+    
+    <!-- Summary Statistics -->
+    <section class="summary-section">
+      <h2 class="section-title">Analysis Summary</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-icon total">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div class="summary-content">
+            <div class="summary-value">{{ atsSummary()?.processing_summary?.total_candidates || 0 }}</div>
+            <div class="summary-label">Total Candidates</div>
+          </div>
+        </div>
+        
+        <div class="summary-card">
+          <div class="summary-icon qualified">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22,4 12,14.01 9,11.01"/>
+            </svg>
+          </div>
+          <div class="summary-content">
+            <div class="summary-value">{{ getQualifiedCount() }}</div>
+            <div class="summary-label">Qualified</div>
+          </div>
+        </div>
+        
+        <div class="summary-card">
+          <div class="summary-icon rejected">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="15" y1="9" x2="9" y2="15"/>
+              <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <div class="summary-content">
+            <div class="summary-value">{{ getRejectedCount() }}</div>
+            <div class="summary-label">Rejected</div>
+          </div>
+        </div>
+        
+        <div class="summary-card">
+          <div class="summary-icon score">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/>
+            </svg>
+          </div>
+          <div class="summary-content">
+            <div class="summary-value">{{ formatScore(getAverageScore()) }}</div>
+            <div class="summary-label">Average Score</div>
+          </div>
+        </div>
+        
+        <div class="summary-card">
+          <div class="summary-icon time">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12,6 12,12 16,14"/>
+            </svg>
+          </div>
+          <div class="summary-content">
+            <div class="summary-value">{{ formatScore(atsSummary()?.processing_summary?.processing_time || 0) }}s</div>
+            <div class="summary-label">Processing Time</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Candidates Highlight -->
+    <section class="top-candidates-section">
+      <h2 class="section-title">Top 5 Candidates</h2>
+      <div class="top-candidates-grid">
+        <div class="candidate-card" *ngFor="let candidate of getTopCandidates(); let i = index">
+          <div class="rank-badge" [class]="'rank-' + (i < 3 ? 'top' : 'good')">
+            #{{ candidate.rank }}
+          </div>
+          <div class="candidate-info">
+            <div class="candidate-avatar">
+              {{ candidate.student_name.charAt(0).toUpperCase() }}
+            </div>
+            <div class="candidate-details">
+              <h3 class="candidate-name">{{ candidate.student_name }}</h3>
+              <div class="candidate-score" [class]="getScoreClass(candidate.final_score)">
+                {{ formatScore(candidate.final_score) }} / 100
+              </div>
+            </div>
+          </div>
+          <div class="candidate-status">
+            <span class="status-badge" [class]="getATSStatusBadgeClass(candidate.ats_status)">
+              {{ candidate.ats_status | titlecase }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Results Table -->
+    <section class="detailed-results-section">
+      <h2 class="section-title">Detailed Analysis Results</h2>
+      
+      <div class="table-container">
+        <table class="ats-table">
+          <thead>
+            <tr>
+              <th class="rank-col">Rank</th>
+              <th class="candidate-col">Candidate</th>
+              <th class="score-col">Overall Score</th>
+              <th class="numeric-col">Numeric Match</th>
+              <th class="semantic-col">Semantic Match</th>
+              <th class="status-col">Status</th>
+              <th class="recommendation-col">Recommendation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let result of getSortedATSResults(); trackBy: trackByATSResult" class="ats-row animate-fade-in">
+              <!-- Rank -->
+              <td class="rank-cell">
+                <div class="rank-badge" [class]="'rank-' + (result.rank <= 3 ? 'top' : result.rank <= 10 ? 'good' : 'normal')">
+                  {{ result.rank }}
+                </div>
+              </td>
+              
+              <!-- Candidate -->
+              <td class="candidate-cell">
+                <div class="candidate-info">
+                  <div class="candidate-avatar">
+                    {{ result.student_name.charAt(0).toUpperCase() }}
+                  </div>
+                  <div class="candidate-details">
+                    <div class="candidate-name">{{ result.student_name }}</div>
+                    <div class="candidate-meta">ID: {{ result.student_id }}</div>
+                  </div>
+                </div>
+              </td>
+              
+              <!-- Overall Score -->
+              <td class="score-cell">
+                <div class="score-container">
+                  <div class="score-value" [class]="getScoreClass(result.final_score)">
+                    {{ formatScore(result.final_score) }}
+                  </div>
+                  <div class="score-bar">
+                    <div class="score-fill" [style.width.%]="result.final_score" [class]="getScoreClass(result.final_score)"></div>
+                  </div>
+                </div>
+              </td>
+              
+              <!-- Numeric Match -->
+              <td class="numeric-cell">
+                <div class="match-container">
+                  <div class="match-value" [class]="(result.numeric_evaluation?.passed) ? 'match-pass' : 'match-fail'">
+                    {{ (result.numeric_evaluation?.passed) ? 'PASS' : 'FAIL' }}
+                  </div>
+                  <div class="match-score">{{ formatScore(result.numeric_evaluation?.overall_numeric_score || 0) }}%</div>
+                  <div class="match-details" *ngIf="result.numeric_evaluation?.rejection_reasons?.length">
+                    <small>{{ result.numeric_evaluation?.rejection_reasons?.[0] }}</small>
+                  </div>
+                </div>
+              </td>
+              
+              <!-- Semantic Match -->
+              <td class="semantic-cell">
+                <div class="semantic-container">
+                  <div class="semantic-score" [class]="getScoreClass(result.ai_evaluation?.overall_ai_score || 0)">
+                    {{ formatScore(result.ai_evaluation?.overall_ai_score || 0) }}
+                  </div>
+                  <div class="semantic-breakdown">
+                    <div class="breakdown-item">
+                      <span class="breakdown-label">Skills:</span>
+                      <span class="breakdown-value">{{ formatScore(result.ai_evaluation?.skills_match_score || 0) }}</span>
+                    </div>
+                    <div class="breakdown-item">
+                      <span class="breakdown-label">Experience:</span>
+                      <span class="breakdown-value">{{ formatScore(result.ai_evaluation?.experience_relevance || 0) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              
+              <!-- Status -->
+              <td class="status-cell">
+                <span class="ats-status-badge" [class]="getATSStatusBadgeClass(result.ats_status)">
+                  {{ result.ats_status | titlecase }}
+                </span>
+              </td>
+              
+              <!-- Recommendation -->
+              <td class="recommendation-cell">
+                <div class="recommendation-text">
+                  {{ result.recommendation }}
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!isLoading() && !atsSummary()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 11H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h4"/>
+      <path d="M9 7h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9"/>
+      <circle cx="9" cy="9" r="2"/>
+      <path d="M13 11h4"/>
+      <path d="M13 15h4"/>
+    </svg>
+    <h3>No ATS Results Found</h3>
+    <p>The ATS analysis results could not be found or have expired.</p>
+  </div>
+
+</div>

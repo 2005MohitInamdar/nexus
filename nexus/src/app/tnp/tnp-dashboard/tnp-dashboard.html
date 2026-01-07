@@ -1,0 +1,496 @@
+<!-- SVG Gradient Definitions -->
+<svg width="0" height="0" style="position: absolute;">
+  <defs>
+    <linearGradient id="tnpGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color: #667eea; stop-opacity: 1" />
+      <stop offset="100%" style="stop-color: #764ba2; stop-opacity: 1" />
+    </linearGradient>
+    <linearGradient id="tnpAccentGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color: #f093fb; stop-opacity: 1" />
+      <stop offset="50%" style="stop-color: #f5576c; stop-opacity: 1" />
+      <stop offset="100%" style="stop-color: #4facfe; stop-opacity: 1" />
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- Top Navigation Bar -->
+<nav class="top-navbar">
+  <div class="navbar-content">
+    <div class="navbar-left">
+      <div class="tnp-info">
+        <h1 class="tnp-title">T&P Dashboard</h1>
+        <div class="officer-info">
+          <span class="officer-name">{{ getTnpName() }}</span>
+          <span class="role-badge">Training & Placement</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="navbar-right">
+      <app-notification-panel></app-notification-panel>
+      
+      <button class="profile-btn" type="button" (click)="navigateToProfile()">
+        <div class="profile-avatar">
+          {{ getTnpName().charAt(0).toUpperCase() }}
+        </div>
+      </button>
+      
+      <button class="logout-btn" type="button" (click)="onLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+             style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16,17 21,12 16,7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Dashboard Content -->
+<div class="dashboard-container">
+  
+  <!-- Error Message -->
+  <div class="error-alert" *ngIf="errorMessage()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         class="!w-[14px] !h-[14px] !min-w-[14px] !min-h-[14px] !max-w-[14px] !max-h-[14px] !flex-shrink-0"
+         style="width: 14px !important; height: 14px !important; min-width: 14px !important; min-height: 14px !important; max-width: 14px !important; max-height: 14px !important;">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ errorMessage() }}
+  </div>
+
+  <!-- Dashboard Overview (Stats Cards) -->
+  <section class="stats-section">
+    <h2 class="section-title">T&P Overview</h2>
+    
+    <div class="stats-grid">
+      <!-- Total Job Postings Card -->
+      <div class="stat-card">
+        <div class="stat-icon job-postings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[24px] !h-[24px] !min-w-[24px] !min-h-[24px] !max-w-[24px] !max-h-[24px] !flex-shrink-0"
+               style="width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important;">
+            <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.total_job_postings || getJobCountByStatus('all') }}
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Total Job Postings</div>
+        </div>
+      </div>
+
+      <!-- Active Jobs Card -->
+      <div class="stat-card">
+        <div class="stat-icon active-jobs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[24px] !h-[24px] !min-w-[24px] !min-h-[24px] !max-w-[24px] !max-h-[24px] !flex-shrink-0"
+               style="width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important;">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12,6 12,12 16,14"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.active_job_postings || getJobCountByStatus('active') }}
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Active Jobs</div>
+        </div>
+      </div>
+
+      <!-- Total Applications Card -->
+      <div class="stat-card">
+        <div class="stat-icon total-applications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[24px] !h-[24px] !min-w-[24px] !min-h-[24px] !max-w-[24px] !max-h-[24px] !flex-shrink-0"
+               style="width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important;">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.total_applications || getTotalApplications() }}
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Total Applications</div>
+        </div>
+      </div>
+
+      <!-- Active Companies Card -->
+      <div class="stat-card">
+        <div class="stat-icon active-companies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               class="!w-[24px] !h-[24px] !min-w-[24px] !min-h-[24px] !max-w-[24px] !max-h-[24px] !flex-shrink-0"
+               style="width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; max-width: 24px !important; max-height: 24px !important;">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          </svg>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value" *ngIf="!isLoadingStats()">
+            {{ dashboardStats()?.total_companies || 0 }}
+          </div>
+          <div class="stat-loading" *ngIf="isLoadingStats()">
+            <div class="loading-spinner"></div>
+          </div>
+          <div class="stat-label">Total Companies</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Section -->
+  <section class="main-section">
+    <div class="section-header">
+      <h2 class="section-title">Job Postings Management</h2>
+      <div class="header-actions">
+        <button class="outline-btn" (click)="loadJobPostings()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 4v6h6"/>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Job Status Filter Tabs -->
+    <div class="filter-tabs">
+      <button 
+        class="filter-tab" 
+        [class.active]="selectedJobStatus() === 'all'"
+        (click)="setJobStatusFilter('all')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+        </svg>
+        All Jobs
+        <span class="tab-count">{{ getJobCountByStatus('all') }}</span>
+      </button>
+
+      <button 
+        class="filter-tab" 
+        [class.active]="selectedJobStatus() === 'active'"
+        (click)="setJobStatusFilter('active')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12,6 12,12 16,14"/>
+        </svg>
+        Active
+        <span class="tab-count">{{ getJobCountByStatus('active') }}</span>
+      </button>
+
+      <button 
+        class="filter-tab" 
+        [class.active]="selectedJobStatus() === 'draft'"
+        (click)="setJobStatusFilter('draft')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+        </svg>
+        Draft
+        <span class="tab-count">{{ getJobCountByStatus('draft') }}</span>
+      </button>
+
+      <button 
+        class="filter-tab" 
+        [class.active]="selectedJobStatus() === 'closed'"
+        (click)="setJobStatusFilter('closed')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <circle cx="12" cy="16" r="1"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Closed
+        <span class="tab-count">{{ getJobCountByStatus('closed') }}</span>
+      </button>
+    </div>
+
+    <!-- Job Postings Grid -->
+    <div class="jobs-container">
+      <div class="jobs-loading" *ngIf="isLoadingJobs()">
+        <div class="loading-spinner"></div>
+        <span>Loading job postings...</span>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoadingJobs() && getFilteredJobs().length === 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 21h18M5 21V7l8-4v18M19 21V10l-6-3"/>
+        </svg>
+        <h3>No {{ selectedJobStatus() === 'all' ? '' : selectedJobStatus() | titlecase }} Job Postings</h3>
+        <p>No job postings found matching your criteria.</p>
+      </div>
+
+      <!-- Enhanced Job Postings List -->
+      <div class="jobs-list" *ngIf="!isLoadingJobs() && getFilteredJobs().length > 0">
+        <div class="job-item animate-list-entrance" 
+             *ngFor="let job of getFilteredJobs(); let i = index" 
+             [class.active-job]="job.status === 'active'"
+             [class.deadline-near]="isDeadlineNear(job.deadline)"
+             [style.animation-delay.ms]="i * 50"
+             (click)="viewJobDetails(job.id)">
+          
+          <!-- Job Status Indicator -->
+          <div class="status-indicator" [class]="getStatusBadgeClass(job.status)">
+            <div class="status-dot"></div>
+          </div>
+          
+          <!-- Job Info Section -->
+          <div class="job-info-section">
+            <div class="job-header">
+              <h3 class="job-title">{{ job.title }}</h3>
+              <span class="company-name">{{ job.company_name }}</span>
+            </div>
+            <div class="job-meta">
+              <span class="job-type" [class]="getJobTypeClass(job.job_type)">
+                {{ job.job_type | titlecase }}
+              </span>
+              <span class="job-location">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     class="location-icon">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                {{ job.location || 'Remote' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Job Details Section -->
+          <div class="job-details-section">
+            <div class="detail-item">
+              <span class="detail-label">CTC/Stipend</span>
+              <span class="detail-value">{{ job.ctc_stipend }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Min CGPA</span>
+              <span class="detail-value">{{ job.minimum_cgpa }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Deadline</span>
+              <span class="detail-value" [class.urgent]="isDeadlineNear(job.deadline)">
+                {{ formatDate(job.deadline) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Statistics Section -->
+          <div class="stats-section">
+            <div class="stat-item">
+              <div class="stat-number">{{ job.applicants_count }}</div>
+              <div class="stat-label">Applicants</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ job.shortlisted_count || 0 }}</div>
+              <div class="stat-label">Shortlisted</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">{{ job.selected_count || 0 }}</div>
+              <div class="stat-label">Selected</div>
+            </div>
+          </div>
+
+          <!-- Actions Section -->
+          <div class="actions-section">
+            <button 
+              class="small-outline-btn" 
+              (click)="viewJobDetails(job.id); $event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              View
+            </button>
+            
+            <button 
+              class="small-action-btn" 
+              *ngIf="job.status === 'active'"
+              (click)="updateJobStatus(job.id, 'closed'); $event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <circle cx="12" cy="16" r="1"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Close
+            </button>
+
+            <button 
+              class="small-success-btn" 
+              *ngIf="job.status === 'closed'"
+              (click)="updateJobStatus(job.id, 'active'); $event.stopPropagation()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+              </svg>
+              Reopen
+            </button>
+          </div>
+
+          <!-- Hover Effect -->
+          <div class="hover-effect"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Job Applicants View -->
+  <section class="applicants-section" *ngIf="showApplicantsView()">
+    <div class="section-header">
+      <div class="header-left">
+        <button class="outline-btn back-btn" (click)="backToJobsList()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5"/>
+            <path d="M12 19l-7-7 7-7"/>
+          </svg>
+          Back to Jobs
+        </button>
+        <div class="job-info" *ngIf="selectedJobApplicants()">
+          <h2 class="section-title">{{ selectedJobApplicants()!.job.title }}</h2>
+          <p class="company-subtitle">{{ selectedJobApplicants()!.job.company_name }}</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="action-btn start-ats-btn" 
+                [disabled]="isATSProcessing()"
+                (click)="startATS()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="!isATSProcessing()">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+          <div class="loading-spinner" *ngIf="isATSProcessing()"></div>
+          {{ isATSProcessing() ? 'Processing...' : 'Start ATS' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Applicants Loading -->
+    <div class="applicants-loading" *ngIf="isLoadingApplicants()">
+      <div class="loading-spinner"></div>
+      <span>Loading applicants...</span>
+    </div>
+
+    <!-- Applicants List -->
+    <div class="applicants-container" *ngIf="!isLoadingApplicants() && selectedJobApplicants()">
+      <div class="applicants-stats">
+        <div class="stat-item">
+          <span class="stat-number">{{ selectedJobApplicants()!.total_applicants }}</span>
+          <span class="stat-label">Total Applicants</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ getShortlistedCount() }}</span>
+          <span class="stat-label">Shortlisted</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ getSelectedCount() }}</span>
+          <span class="stat-label">Selected</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ getRejectedCount() }}</span>
+          <span class="stat-label">Rejected</span>
+        </div>
+      </div>
+
+      <div class="applicants-list">
+        <div class="applicant-item animate-list-entrance" 
+             *ngFor="let applicant of selectedJobApplicants()!.applicants; let i = index"
+             [style.animation-delay.ms]="i * 50">
+          
+          <!-- Status Indicator -->
+          <div class="applicant-status" [class]="getApplicantStatusClass(applicant.application_status)">
+            <div class="status-dot"></div>
+          </div>
+          
+          <!-- Student Info -->
+          <div class="student-info-section">
+            <div class="student-header">
+              <h3 class="student-name">{{ applicant.student_name }}</h3>
+              <span class="student-prn">{{ applicant.prn }}</span>
+            </div>
+            <div class="student-meta">
+              <span class="department">{{ applicant.department }}</span>
+              <span class="email">{{ applicant.email }}</span>
+              <span class="phone" *ngIf="applicant.phone_number">{{ applicant.phone_number }}</span>
+            </div>
+          </div>
+
+          <!-- Academic Info -->
+          <div class="academic-info-section">
+            <div class="detail-item">
+              <span class="detail-label">CGPA</span>
+              <span class="detail-value cgpa-value">{{ applicant.cgpa }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Passing Year</span>
+              <span class="detail-value">{{ applicant.passing_year }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Applied On</span>
+              <span class="detail-value">{{ formatDate(applicant.applied_at) }}</span>
+            </div>
+          </div>
+
+          <!-- Skills Section -->
+          <div class="skills-section">
+            <div class="skills-label">Skills</div>
+            <div class="skills-list">
+              <span class="skill-tag" *ngFor="let skill of applicant.skills.slice(0, 3)">
+                {{ skill.trim() }}
+              </span>
+              <span class="more-skills" *ngIf="applicant.skills.length > 3">
+                +{{ applicant.skills.length - 3 }} more
+              </span>
+            </div>
+          </div>
+
+          <!-- Actions Section -->
+          <div class="applicant-actions">
+            <button 
+              class="small-outline-btn" 
+              (click)="downloadResume(applicant.resume_url, applicant.student_name)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7,10 12,15 17,10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Resume
+            </button>
+            
+            <div class="status-badge" [class]="getApplicantStatusClass(applicant.application_status)">
+              {{ applicant.application_status | titlecase }}
+            </div>
+          </div>
+
+          <!-- Hover Effect -->
+          <div class="hover-effect"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-applicants" *ngIf="selectedJobApplicants()!.applicants.length === 0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <h3>No Applicants Yet</h3>
+          <p>No students have applied for this position yet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
